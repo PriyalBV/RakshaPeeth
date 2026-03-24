@@ -1,6 +1,7 @@
 //src/pages/Guard/VehicleVerification.jsx
 import { useState } from "react";
-import HeaderNavbar from "../../components/HeaderNavbar2";
+import { useTranslation } from "react-i18next"; // 👈 Add this import
+import HeaderNavbar from "../../components/HeaderNavbar3";
 import Sidebar from "../../components/Sidebar2";
 import Footer from "../../components/Footer";
 import GuardVehicleNotifications from "../../components/GuardVehicleNotifications";
@@ -9,6 +10,7 @@ import VerifyNumberPlate from "./VehicleNumberPlate";
 import VerifyTwoWheelerPlate from "./VerifyBikePlate";
 
 export default function VehicleVerification() {
+  const { t } = useTranslation(); // 👈 Add this hook
   const [activeTab, setActiveTab] = useState("four");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -36,7 +38,7 @@ export default function VehicleVerification() {
                 : "text-[#5C3A21] hover:bg-[#f3e5cf]"
             }`}
           >
-            🚗 Four Wheeler
+            {t("vehicleVerification.tabs.fourWheeler")}
           </button>
 
           <button
@@ -47,7 +49,7 @@ export default function VehicleVerification() {
                 : "text-[#5C3A21] hover:bg-[#f3e5cf]"
             }`}
           >
-            🏍 Two Wheeler
+            {t("vehicleVerification.tabs.twoWheeler")}
           </button>
 
         </div>

@@ -6,8 +6,11 @@ import Footer from "../components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
 import Swal from "sweetalert2";
+import { useTranslation } from "react-i18next"; // for translations
+import i18n from "../i18n";
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [role, setRole] = useState("admin");
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -15,7 +18,14 @@ export default function LoginPage() {
   const registerRef = useRef(null);
   const moreRef = useRef(null);
   const navigate = useNavigate();
+  const [lang, setLang] = useState(i18n.language || "en");
 
+//   const toggleLanguage = () => {
+//   const newLang = lang === "en" ? "hi" : "en";
+//   i18n.changeLanguage(newLang);
+//   localStorage.setItem("lang", newLang);
+//   setLang(newLang);
+// };
   // Forgot-password modal state & flow
   const [fpOpen, setFpOpen] = useState(false);
   const [fpStep, setFpStep] = useState(1); // 1: enter, 2: verify OTP, 3: reset pw, 4: success
@@ -70,7 +80,7 @@ const [email, setEmail] = useState("");
     setFpMessage("");
     const val = identifier.trim();
     if (!val) {
-      setFpMessage("Please enter your registered Email / ID.");
+      setFpMessage(t("login.enterEmailForOtp"));
       return;
     }
 
@@ -165,7 +175,7 @@ const [email, setEmail] = useState("");
  const handleLogin = async () => {
   if (role === "admin") {
     if (!email || !password) {
-Swal.fire({ icon: 'warning', title: 'Missing Fields', text: 'Please fill all fields' });
+Swal.fire({ icon: 'warning', title: t("missingFields"),text: t("fillAllFields"), });
 return;
 }
 if (role === "admin") {
@@ -176,12 +186,31 @@ headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ email, password })
 });
 const data = await res.json();
-if (res.ok) {
-Swal.fire({ icon: 'success', title: 'Login Successful' }).then(() => {
-localStorage.setItem("adminToken", data.token);
-navigate("/admin/dashboard");
+// if (res.ok) {
+// Swal.fire({ icon: 'success', title: 'Login Successful' }).then(() => {
+// localStorage.setItem("adminToken", data.token);
+
+// localStorage.getItem("adminToken");
+
+// navigate("/admin/dashboard");
+// });
+// } 
+if (res.ok)
+  {
+    localStorage.setItem("adminToken", data.token);
+    localStorage.setItem("role", "admin");
+Swal.fire({
+  icon: 'success',
+  title: 'Login Successful',
+  toast: true,
+  position: 'top-end',
+  showConfirmButton: false,
+  timer: 1200,
+  timerProgressBar: true
 });
-} else {
+navigate("/admin/dashboard");
+}
+else {
 Swal.fire({ icon: 'error', title: 'Invalid Credentials', text: data.message || 'Login failed' });
 }
 } catch (err) {
@@ -215,9 +244,8 @@ Swal.fire({ icon: 'error', title: 'Server Error', text: 'Please try again later'
           title: "Login Recorded",
         }).then(() => {
           localStorage.setItem("guardToken", data.token);
-
           localStorage.setItem("role", "guard");
-localStorage.setItem("guardId", email); // email = guardId
+          localStorage.setItem("guardId", email); // email = guardId
           navigate("/guard/dashboard");
         });
       } else {
@@ -251,8 +279,10 @@ else if(role === "parent") {
       const data = await res.json();
 
       if (res.ok) {
+        localStorage.setItem("parentToken", data.token);
+          localStorage.setItem("role", "parent");
         Swal.fire({ icon: "success", title: "Login Successful" }).then(() => {
-          localStorage.setItem("parentToken", data.token);
+          
           navigate("/parent/dashboard");
         });
       } else {
@@ -276,338 +306,278 @@ else if(role === "parent") {
 
 
   return (
-    <div className="font-sans bg-gradient-to-b from-cream to-cream/90 min-h-screen text-brown">
-      {/* Header */}
-      <HeaderNavbar
-        sidebarOpen={sidebarOpen}
-        setSidebarOpen={setSidebarOpen}
-        registerOpen={registerOpen}
-        setRegisterOpen={setRegisterOpen}
-        moreOpen={moreOpen}
-        setMoreOpen={setMoreOpen}
-        registerRef={registerRef}
-        moreRef={moreRef}
+  <div className="font-sans bg-gradient-to-b from-cream to-cream/90 min-h-screen text-brown">
+    {/* Header */}
+    <HeaderNavbar
+      sidebarOpen={sidebarOpen}
+      setSidebarOpen={setSidebarOpen}
+      registerOpen={registerOpen}
+      setRegisterOpen={setRegisterOpen}
+      moreOpen={moreOpen}
+      setMoreOpen={setMoreOpen}
+      registerRef={registerRef}
+      moreRef={moreRef}
+    />
+
+    {/* Sidebar */}
+    <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+
+    {/* Overlay */}
+    {sidebarOpen && (
+      <div
+        className="fixed inset-0 bg-black/30 z-30"
+        onClick={() => setSidebarOpen(false)}
       />
+    )}
 
-      {/* Sidebar */}
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+    {/* Main */}
+    <main className="flex flex-col items-center pt-24 px-6 pb-20">
+      <h1 className="text-4xl md:text-5xl font-extrabold text-brown mb-8">
+        {t("login.title")}
+      </h1>
 
-      {/* Overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/30 z-30"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Main */}
-      <main className="flex flex-col items-center pt-24 px-6 pb-20">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-brown mb-8">
-          Login Portal
-        </h1>
-
-        <motion.div
-          className="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-4xl transition-all"
-          initial={{ scale: 0.98, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.45 }}
-        >
-          {/* Role Tabs */}
-          <div className="flex justify-between mb-6">
-            {["admin", "guard", "parent"].map((r) => (
-              <button
-                key={r}
-                onClick={() => setRole(r)}
-                className={`px-6 py-3 rounded-xl font-semibold transition-all w-full mx-2 ${
-                  role === r
-                    ? "bg-[#7B4B2A] text-cream shadow-lg scale-105"
-                    : "bg-cream text-[#7B4B2A] hover:shadow-md"
-                }`}
-              >
-                {r.charAt(0).toUpperCase() + r.slice(1)}
-              </button>
-            ))}
-          </div>
-
-          {/* Login Form */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={role}
-              variants={formVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
+      <motion.div
+        className="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-4xl transition-all"
+        initial={{ scale: 0.98, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.45 }}
+      >
+        {/* Role Tabs */}
+        <div className="flex justify-between mb-6">
+          {["admin", "guard", "parent"].map((r) => (
+            <button
+              key={r}
+              onClick={() => setRole(r)}
+              className={`px-6 py-3 rounded-xl font-semibold transition-all w-full mx-2 ${
+                role === r
+                  ? "bg-[#7B4B2A] text-cream shadow-lg scale-105"
+                  : "bg-cream text-[#7B4B2A] hover:shadow-md"
+              }`}
             >
-              <div className="mt-4 space-y-4">
-                {role !== "parent" ? (
-                  <>
-                    <input
-                      type="text"
-                      placeholder={role === "admin" ? "Admin ID" : "Guard ID"}
-                      value={email}
-      onChange={(e) => setEmail(e.target.value)}  
-                      className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                    <input
-                      type="password"
-                      placeholder="Password"
-                      value={password}
-      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <input
-                      type="email"
-                      placeholder="Email"
-                      value={email}
-  onChange={(e) => setEmail(e.target.value)} 
-                      className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                    <input
-                      type="password"
-                      placeholder="Password"
-                      value={password}
-  onChange={(e) => setPassword(e.target.value)} 
-                      className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                  </>
-                )}
+              {t(`login.${r}`)}
+            </button>
+          ))}
+        </div>
+ 
+        {/* Login Form */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={role}
+            variants={formVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            <div className="mt-4 space-y-4">
+              {role !== "parent" ? (
+                <>
+                  <input
+                    type="text"
+                    placeholder={
+                      role === "admin"
+                        ? t("login.adminId")
+                        : t("login.guardId")
+                    }
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
+                  />
 
+                  <input
+                    type="password"
+                    placeholder={t("login.password")}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
+                  />
+                </>
+              ) : (
+                <>
+                  <input
+                    type="email"
+                    placeholder={t("login.email")}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
+                  />
+
+                  <input
+                    type="password"
+                    placeholder={t("login.password")}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full p-4 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
+                  />
+                </>
+              )}
+
+              <button
+                onClick={handleLogin}
+                className="w-full py-4 rounded-full bg-[#7B4B2A] text-cream font-bold text-lg hover:shadow-xl transition-all"
+              >
+                {t("login.loginBtn")}
+              </button>
+
+              {/* Links */}
+              <div className="flex items-center justify-between mt-3">
                 <button
-                  onClick={handleLogin}
-                  className="w-full py-4 rounded-full bg-[#7B4B2A] text-cream font-bold text-lg hover:shadow-xl transition-all"
+                  onClick={() => {
+                    setFpOpen(true);
+                    setFpStep(1);
+                    setFpMessage("");
+                    setIdentifier("");
+                    setDetectedRole(null);
+                  }}
+                  className="text-sm text-[#7B4B2A] hover:underline"
                 >
-                  Login
+                  {t("login.forgotPassword")}
                 </button>
 
-                {/* Links */}
-                <div className="flex items-center justify-between mt-3">
-                  <button
-                    onClick={() => {
-                      setFpOpen(true);
-                      setFpStep(1);
-                      setFpMessage("");
-                      setIdentifier("");
-                      setDetectedRole(null);
-                    }}
-                    className="text-sm text-[#7B4B2A] hover:underline"
-                  >
-                    Forgot Password?
-                  </button>
-
-                  {role !== "admin" ? (
-                    <div className="text-sm">
-                      Not registered?{" "}
-                      <Link
-                        to={
-                          role === "parent"
-                            ? "/parent-registration"
-                            : "/guard-registration"
-                        }
-                        className="text-[#7B4B2A] font-semibold hover:underline"
-                      >
-                        Register as{" "}
-                        {role === "parent" ? "Parent" : "Guard"}
-                      </Link>
-                    </div>
-                  ) : (
-                    <div className="text-sm text-brown/50">
-                      Admin registration not available
-                    </div>
-                  )}
-                </div>
+                {role !== "admin" ? (
+                  <div className="text-sm">
+                    {t("login.notRegistered")}{" "}
+                    <Link
+                      to={
+                        role === "parent"
+                          ? "/parent-registration"
+                          : "/guard-registration"
+                      }
+                      className="text-[#7B4B2A] font-semibold hover:underline"
+                    >
+                      {t("login.registerAs")}{" "}
+                      {role === "parent"
+                        ? t("login.parent")
+                        : t("login.guard")}
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="text-sm text-brown/50">
+                    {t("login.adminRegNA")}
+                  </div>
+                )}
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </motion.div>
-      </main>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+    </main>
+    
+    {/* Forgot Password Modal */}
+<AnimatePresence>
+  {fpOpen && (
+    <motion.div
+      className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <motion.div
+        className="relative bg-white rounded-2xl p-8 w-[90%] max-w-md shadow-2xl"
+        initial={{ scale: 0.9 }}
+        animate={{ scale: 1 }}
+        exit={{ scale: 0.9 }}
+      >
+        {/* STEP 1 — Enter Email */}
+        {fpStep === 1 && (
+          <>
+            <h2 className="text-xl font-bold mb-4">
+              {t("login.forgotPassword")}
+            </h2>
 
-      <Footer />
-
-      {/* Forgot Password Modal */}
-      <AnimatePresence>
-        {fpOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center px-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-              onClick={() => setFpOpen(false)}
+            <input
+              type="text"
+              placeholder={t("login.enterEmailForOtp")}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              className="w-full p-3 border rounded-lg mb-4"
             />
 
-            <motion.div
-              className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 z-10"
-              initial={{ scale: 0.95, y: 10, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.95, y: 8, opacity: 0 }}
-              transition={{ duration: 0.35 }}
+            <button
+              onClick={sendOtp}
+              className="w-full bg-[#7B4B2A] text-white py-3 rounded-lg"
             >
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-2xl font-bold">Forgot Password</h3>
-                  <p className="text-sm text-brown/60 mt-1">
-                    Enter your registered Email / ID to receive an OTP.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setFpOpen(false)}
-                  className="text-2xl text-brown/60 hover:text-brown transition"
-                >
-                  ✕
-                </button>
-              </div>
+              {t("forgot.sendOtp")}
+            </button>
+          </>
+        )}
 
-              <div className="mt-5">
-                {/* Step 1 */}
-                {fpStep === 1 && (
-                  <motion.div variants={formVariants} initial="hidden" animate="visible" exit="exit">
-                    <label className="block text-sm mb-2 text-brown/70">
-                      Email / ID
-                    </label>
-                    <input
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="Enter your registered Email / ID"
-                      className="w-full p-3 border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                    <div className="flex items-center justify-between mt-4">
-                      <div className="text-sm text-brown/60">{fpMessage}</div>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => setFpOpen(false)}
-                          className="px-3 py-2 rounded-lg bg-cream/80 text-brown hover:opacity-90"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={sendOtp}
-                          disabled={loading}
-                          className="px-4 py-2 rounded-lg bg-[#7B4B2A] text-cream font-semibold hover:shadow-lg"
-                        >
-                          {loading ? "Sending..." : "Send OTP"}
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
+        {/* STEP 2 — Verify OTP */}
+        {fpStep === 2 && (
+          <>
+            <h2 className="text-xl font-bold mb-4">
+              {t("forgot.verifyOtp")}
+            </h2>
 
-                {/* Step 2 */}
-                {fpStep === 2 && (
-                  <motion.div variants={formVariants} initial="hidden" animate="visible" exit="exit">
-                    <div className="mb-2 text-sm text-brown/70">
-                      We sent an OTP. Enter it below.
-                    </div>
-                    <input
-                      value={otpInput}
-                      onChange={(e) => setOtpInput(e.target.value)}
-                      placeholder="Enter 6-digit OTP"
-                      className="w-full p-3 text-lg border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                    <div className="flex items-center justify-between mt-3">
-                      <div className="text-sm text-brown/60">{fpMessage}</div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => {
-                            setFpStep(1);
-                            setFpMessage("");
-                            setOtpInput("");
-                          }}
-                          className="px-3 py-2 rounded-lg bg-cream/80 text-brown hover:opacity-90"
-                        >
-                          Back
-                        </button>
-                        <button
-                          onClick={verifyOtp}
-                          disabled={loading}
-                          className="px-4 py-2 rounded-lg bg-[#7B4B2A] text-cream font-semibold hover:shadow-lg"
-                        >
-                          {loading ? "Verifying..." : "Verify OTP"}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-sm">
-                      <div className="text-brown/60">Didn't receive OTP?</div>
-                      <button
-                        onClick={resendOtp}
-                        disabled={resendTimer > 0 || loading}
-                        className="text-[#7B4B2A] font-semibold"
-                      >
-                        {resendTimer > 0
-                          ? `Resend in ${resendTimer}s`
-                          : "Resend OTP"}
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
+            <input
+              type="text"
+              placeholder="Enter OTP"
+              value={otpInput}
+              onChange={(e) => setOtpInput(e.target.value)}
+              className="w-full p-3 border rounded-lg mb-4"
+            />
 
-                {/* Step 3 */}
-                {fpStep === 3 && (
-                  <motion.div variants={formVariants} initial="hidden" animate="visible" exit="exit">
-                    <div className="mb-2 text-sm text-brown/70">
-                      Set a new secure password.
-                    </div>
-                    <input
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      type="password"
-                      placeholder="New password"
-                      className="w-full p-3 border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                    <input
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      type="password"
-                      placeholder="Confirm new password"
-                      className="w-full p-3 mt-3 border border-[#7B4B2A]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7B4B2A]"
-                    />
-                    <div className="flex items-center justify-between mt-4">
-                      <div className="text-sm text-brown/60">{fpMessage}</div>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => {
-                            setFpStep(2);
-                            setFpMessage("");
-                          }}
-                          className="px-3 py-2 rounded-lg bg-cream/80 text-brown hover:opacity-90"
-                        >
-                          Back
-                        </button>
-                        <button
-                          onClick={resetPassword}
-                          disabled={loading}
-                          className="px-4 py-2 rounded-lg bg-[#7B4B2A] text-cream font-semibold hover:shadow-lg"
-                        >
-                          {loading ? "Saving..." : "Save Password"}
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
+            <button
+              onClick={verifyOtp}
+              className="w-full bg-[#7B4B2A] text-white py-3 rounded-lg"
+            >
+              {t("forgot.verify")}
+            </button>
+          </>
+        )}
 
-                {/* Step 4 */}
-                {fpStep === 4 && (
-                  <motion.div
-                    variants={formVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    className="text-center py-6"
-                  >
-                    <div className="text-3xl">✅</div>
-                    <div className="mt-3 font-semibold">
-                      Password reset successful
-                    </div>
-                    <div className="mt-2 text-sm text-brown/60">
-                      You can now login with your new password.
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-       )} </AnimatePresence> </div> ); }
+        {/* STEP 3 — Reset Password */}
+        {fpStep === 3 && (
+          <>
+            <h2 className="text-xl font-bold mb-4">
+              {t("forgot.resetPassword")}
+            </h2>
+
+            <input
+              type="password"
+              placeholder={t("forgot.newPassword")}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full p-3 border rounded-lg mb-3"
+            />
+
+            <input
+              type="password"
+              placeholder={t("forgot.confirmPassword")}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full p-3 border rounded-lg mb-4"
+            />
+
+            <button
+              onClick={resetPassword}
+              className="w-full bg-[#7B4B2A] text-white py-3 rounded-lg"
+            >
+              {t("forgot.updatePassword")}
+            </button>
+          </>
+        )}
+
+        {/* Message */}
+        {fpMessage && (
+          <p className="text-sm text-center mt-4 text-red-600">
+            {fpMessage}
+          </p>
+        )}
+
+        {/* Close button */}
+        <button
+          onClick={() => setFpOpen(false)}
+          className="absolute top-3 right-4 text-xl"
+        >
+          ✕
+        </button>
+      </motion.div>
+    </motion.div>
+  )}
+</AnimatePresence>
+
+
+    <Footer />
+  </div>
+);
+}

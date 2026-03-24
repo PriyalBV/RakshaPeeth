@@ -1,20 +1,21 @@
+// src/i18n.js
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
 
-import translationEN from "./locales/en/translation.json";
-import translationHI from "./locales/hi/translation.json";
+import en from "/Users/priyalyadav/Desktop/InHouseProject/RakshaPeet/myapp/src/i18n/en.json";
+import hi from "/Users/priyalyadav/Desktop/InHouseProject/RakshaPeet/myapp/src/i18n/hi.json";
 
-i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources: {
-      en: { translation: translationEN },
-      hi: { translation: translationHI }
-    },
-    fallbackLng: "en",
-    interpolation: { escapeValue: false }
-  });
+
+i18n.use(initReactI18next).init({
+  resources: {
+    en: { translation: en },
+    hi: { translation: hi },
+  },
+  lng: "en",
+  fallbackLng: "en",
+  interpolation: {
+    escapeValue: false,
+  },
+});
 
 export default i18n;

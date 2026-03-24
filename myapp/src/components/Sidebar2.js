@@ -1,9 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next"; // 👈 Add this import
 
 export default function Sidebar2({ sidebarOpen, setSidebarOpen }) {
   const [registerOpen, setRegisterOpen] = useState(false);
   const registerRef = useRef(null);
+  const { t } = useTranslation(); // 👈 Add this line for translations
 
   // Close dropdown if clicked outside
   useEffect(() => {
@@ -25,7 +29,7 @@ export default function Sidebar2({ sidebarOpen, setSidebarOpen }) {
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-3xl font-extrabold tracking-wide text-cream drop-shadow-lg">
-          Menu
+          {t("guardSideBar.title")} {/* 👈 Use translation key here */}
         </h2>
         <button
           onClick={() => setSidebarOpen(false)}
@@ -38,11 +42,11 @@ export default function Sidebar2({ sidebarOpen, setSidebarOpen }) {
       <nav className="flex flex-col space-y-2">
         {/* Sidebar Links */}
         {[
-          { name: "Dashboard",  path: "/guard/dashboard" },
-          { name: "ManualEntry",  path: "/guard/manual-entry" },
-          { name: "IrisScan",  path: "/guard/verify-iris" },
-          { name: "NumberPlateScan",  path: "/guard/vehicle-verification" },
-          { name: "ExpectedVisitors",  path: "/guard/visitors" },
+          { name: t("guardSideBar.dashboard"),  path: "/guard/dashboard" },
+          { name: t("guardSideBar.manualEntry"),  path: "/guard/manual-entry" },
+          { name: t("guardSideBar.verifyIris"),  path: "/guard/verify-iris" },
+          { name: t("guardSideBar.vehicleVerification"),  path: "/guard/vehicle-verification" },
+          { name: t("guardSideBar.viewVisitors"),  path: "/guard/visitors" },
         ].map((item) => (
           <Link
             key={item.name}

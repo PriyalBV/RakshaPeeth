@@ -1,6 +1,15 @@
 
 const mongoose = require('mongoose');
 
+const companionSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  phone: {
+    type: String,
+    required: true,
+    match: [/^[0-9]{6,15}$/, "Invalid phone number"]
+  }
+}, { _id: false });
+
 const occasionalVisitorSchema = new mongoose.Schema({
   visitorName: {
     type: String,
@@ -13,6 +22,16 @@ const occasionalVisitorSchema = new mongoose.Schema({
     required: true,
     min: 0
   },
+  companions: {
+        type: [companionSchema],
+        default: []
+      },
+ 
+    vehicleType: {
+      type: String,
+      enum: ["Private", "Public", "None"],
+      default: "None"
+    },
 
   vehicleNo: {
     type: String,

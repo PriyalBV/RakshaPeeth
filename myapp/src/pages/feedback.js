@@ -4,14 +4,37 @@ import HeaderNavbar from "../components/HeaderNavbar";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
 import Swal from "sweetalert2";
+import { useTranslation } from "react-i18next";
+
+// Add keyboard imports
+import Keyboard from "react-simple-keyboard";
+import "react-simple-keyboard/build/css/index.css";
+
+// Hindi keyboard layout
+const hindiLayout = {
+  default: [
+    "१ २ ३ ४ ५ ६ ७ ८ ९ ० {bksp}",
+    "क ख ग घ ङ च छ ज झ ञ",
+    "ट ठ ड ढ ण त थ द ध न",
+    "प फ ब भ म य र ल व",
+    "श ष स ह",
+    "ा ि ी ु ू े ै ो ौ ं ः",
+    "{space} {del}"
+  ]
+};
 
 export default function ParentRegister() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-
+  const { t, i18n } = useTranslation();
+  const isHindi = i18n.language === "hi";
   const registerRef = useRef(null);
   const moreRef = useRef(null);
+
+  // Keyboard state
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const [activeInput, setActiveInput] = useState(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -39,6 +62,17 @@ export default function ParentRegister() {
 
   const [errors, setErrors] = useState({});
 
+  // Keyboard change handler
+  const onKeyboardChange = (input) => {
+    if (!activeInput) return;
+    if (!isHindi) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      [activeInput]: input
+    }));
+  };
+
   // ================= HANDLE CHANGE =================
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -51,14 +85,14 @@ export default function ParentRegister() {
     let error = "";
 
     if (!value.trim()) {
-      error = `${name} is required`;
+      error = t(`feedback.errors.${name}Required`);
     }
 
     if (name === "email") {
       if (!value.trim()) {
-        error = "Email is required";
+        error = t("feedback.errors.emailInvalid");
       } else if (!emailRegex.test(value)) {
-        error = "Please enter a valid email address";
+        error = t("feedback.errors.emailInvalid");
       }
     }
 
@@ -74,14 +108,14 @@ export default function ParentRegister() {
 
     let newErrors = {};
 
-    if (!formData.name.trim()) newErrors.name = "Name is required";
+    if (!formData.name.trim()) newErrors.name = t("feedback.errors.nameRequired");
     if (!formData.email.trim()) {
-      newErrors.email = "Email is required";
+      newErrors.email = t("feedback.errors.emailRequired");
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = "Please enter a valid email address";
+      newErrors.email = t("feedback.errors.emailInvalid");
     }
     if (!formData.message.trim())
-      newErrors.message = "Message is required";
+      newErrors.message = t("feedback.errors.messageRequired");
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -107,8 +141,8 @@ export default function ParentRegister() {
       if (data.success) {
         Swal.fire({
           icon: "success",
-          title: "Thank You!",
-          text: "Your feedback has been submitted successfully.",
+          title: t("feedback.successTitle"),
+          text: t("feedback.successMessage"),       
           confirmButtonColor: "#8B5E3C"
         });
 
@@ -121,11 +155,19 @@ export default function ParentRegister() {
 
         setErrors({});
       } else {
-        Swal.fire("Error", data.message || "Failed to submit feedback", "error");
+        Swal.fire(
+          t("feedback.errorTitle"),
+          data.message || t("feedback.errorMessage"),
+          "error"
+        );
       }
     } catch (error) {
       console.error("Feedback submit error:", error);
-      Swal.fire("Error", "Server error. Please try again later.", "error");
+      Swal.fire(
+        t("feedback.errorTitle"),
+        t("feedback.serverError"),
+        "error"
+      );
     } finally {
       setLoading(false);
     }
@@ -158,25 +200,40 @@ export default function ParentRegister() {
 
       <main className="flex-grow w-full max-w-5xl mx-auto px-6 py-16 text-brown">
         <h2 className="text-4xl md:text-5xl mb-12 text-center font-extrabold">
-          Feedback Form
+          {t("feedback.title")}
         </h2>
 
         <form
           onSubmit={handleSubmit}
           className="bg-brown/20 p-12 rounded-3xl shadow-2xl space-y-8 max-w-3xl mx-auto"
         >
-          {/* Name */}
+          {/* Name with keyboard */}
           <div>
-            <label>Name *</label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              className={`w-full p-3 rounded ${
-                errors.name ? "border-red-500" : ""
-              }`}
-            />
+            <label>{t("feedback.name")} *</label>
+            <div className="relative">
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                onFocus={() => setActiveInput("name")}
+                className={`w-full p-3 rounded pr-32 ${
+                  errors.name ? "border-red-500" : ""
+                }`}
+              />
+              {isHindi && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveInput("name");
+                    setShowKeyboard(true);
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow"
+                >
+                  हिंदी कीबोर्ड खोलें
+                </button>
+              )}
+            </div>
             {errors.name && <p className="text-red-600">{errors.name}</p>}
           </div>
 
@@ -197,32 +254,47 @@ export default function ParentRegister() {
 
           {/* Feedback Type */}
           <div>
-            <label>Feedback Type</label>
+            <label>{t("feedback.type")}</label>
             <select
               name="feedbackType"
               value={formData.feedbackType}
               onChange={handleChange}
               className="w-full p-3 rounded"
             >
-              <option>Suggestion</option>
-              <option>Bug Report</option>
-              <option>Compliment</option>
-              <option>Other</option>
+              <option value="Suggestion">{t("feedback.types.suggestion")}</option>
+              <option value="Bug Report">{t("feedback.types.bug")}</option>
+              <option value="Compliment">{t("feedback.types.compliment")}</option>
+              <option value="Other">{t("feedback.types.other")}</option>
             </select>
           </div>
 
-          {/* Message */}
+          {/* Message with keyboard */}
           <div>
-            <label>Message *</label>
-            <textarea
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              rows="5"
-              className={`w-full p-3 rounded ${
-                errors.message ? "border-red-500" : ""
-              }`}
-            />
+            <label>{t("feedback.message")} *</label>
+            <div className="relative">
+              <textarea
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                onFocus={() => setActiveInput("message")}
+                rows="5"
+                className={`w-full p-3 rounded pr-32 ${
+                  errors.message ? "border-red-500" : ""
+                }`}
+              />
+              {isHindi && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveInput("message");
+                    setShowKeyboard(true);
+                  }}
+                  className="absolute right-2 top-12 transform -translate-y-1/2 flex items-center gap-1 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow"
+                >
+                  हिंदी कीबोर्ड खोलें
+                </button>
+              )}
+            </div>
             {errors.message && (
               <p className="text-red-600">{errors.message}</p>
             )}
@@ -233,10 +305,32 @@ export default function ParentRegister() {
             disabled={loading}
             className="w-full py-3 bg-[#8B5E3C] text-white rounded-full"
           >
-            {loading ? "Submitting..." : "Submit Feedback"}
+            {loading ? t("feedback.submitting") : t("feedback.submit")}
           </button>
         </form>
       </main>
+
+      {/* Hindi Keyboard Modal */}
+      {showKeyboard && isHindi && (
+        <div className="fixed bottom-0 left-0 right-0 bg-white shadow-2xl p-4 z-50">
+          <Keyboard
+            layout={hindiLayout}
+            onChange={onKeyboardChange}
+            inputName={activeInput}
+            input={formData[activeInput] || ""}
+          />
+
+          <div className="flex justify-end mt-2">
+            <button
+              type="button"
+              onClick={() => setShowKeyboard(false)}
+              className="px-4 py-2 bg-brown text-white rounded-lg"
+            >
+              कीबोर्ड छुपाएं
+            </button>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

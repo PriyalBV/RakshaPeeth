@@ -1,5 +1,14 @@
 const mongoose = require("mongoose");
 
+const companionSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  phone: {
+    type: String,
+    required: true,
+    match: [/^[0-9]{6,15}$/, "Invalid phone number"]
+  }
+}, { _id: false });
+
 const requestSchema = new mongoose.Schema(
   {
     visitorName: {
@@ -30,6 +39,12 @@ const requestSchema = new mongoose.Schema(
       trim: true
     },
 
+    vehicleType: {
+      type: String,
+      enum: ["Private", "Public", "None"],
+      default: "None"
+    },
+
     vehicleNumber: {
       type: String,
       trim: true,
@@ -41,14 +56,19 @@ const requestSchema = new mongoose.Schema(
     },
 
     dateOfVisit: {
-      type: String,
+      type: Date,
       required: true
     },
 
     numberOfPeople: {
       type: Number,
       required: true,
-      min: 1
+      min: 0
+    },
+    
+    companions: {
+      type: [companionSchema],
+      default: []
     },
 
     // 🔥 REQUEST TABLE IS ONLY FOR "OTHER"

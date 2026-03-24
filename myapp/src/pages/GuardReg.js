@@ -6,15 +6,27 @@ import { Link } from "react-router-dom";
 import HeaderNavbar from "../components/HeaderNavbar";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
+import { useTranslation } from "react-i18next";
+
+import Keyboard from "react-simple-keyboard";
+import "react-simple-keyboard/build/css/index.css";
+
+const hindiLayout = {
+  default: [
+    "१ २ ३ ४ ५ ६ ७ ८ ९ ० {bksp}",
+    "क ख ग घ ङ च छ ज झ ञ",
+    "ट ठ ड ढ ण त थ द ध न",
+    "प फ ब भ म य र ल व",
+    "श ष स ह",
+    "ा ि ी ु ू े ै ो ौ ं ः",
+    "{space} {del}"
+  ]
+};
+
+
+// import LanguageToggle from "../components/LanguageToggle";
 
 const MySwal = withReactContent(Swal);
-
-const countryOptions = [
-  { code: "+91", name: "India" },
-  { code: "+1", name: "USA" },
-  { code: "+44", name: "UK" },
-  { code: "+61", name: "Australia" },
-];
 
 // validation helpers
 // name validation: only alphabets and single spaces between words
@@ -22,9 +34,8 @@ function validateName(name) {
   if (!name) return false;
   const trimmed = name.trim();
 
-  // allows: "Rahul", "Ankit Kumar"
-  // disallows: "Rahul123", "Ankit@Kumar", "Ankit__"
-  const re = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+  
+  const re = /^[A-Za-z\u0900-\u097F]+(?: [A-Za-z\u0900-\u097F]+)*$/;
   return re.test(trimmed);
 }
 
@@ -33,10 +44,12 @@ function validateEmail(email) {
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
   return re.test(email);
 }
+
 function validatePhone(phone) {
   const digits = phone.replace(/\D/g, "");
-  return digits.length >= 6 && digits.length <= 15 && /^\d+$/.test(digits);
+  return digits.length === 10 && /^\d{10}$/.test(digits);
 }
+
 function passwordRules(password) {
   const rules = {
     length: password.length >= 8,
@@ -72,6 +85,24 @@ export default function GuardRegister() {
   const registerRef = useRef(null);
   const moreRef = useRef(null);
 
+  //for keyboard
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const [activeInput, setActiveInput] = useState(null); 
+
+  const { t } = useTranslation();
+
+  const { i18n } = useTranslation();
+  const isHindi = i18n.language === "hi";
+
+  const [formData, setFormData] = useState({
+      firstName: "",
+      lastName: "",
+      gender: "",
+      email: "",
+      password: "",
+      phone: "",
+    });
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (registerRef.current && !registerRef.current.contains(event.target)) setRegisterOpen(false);
@@ -81,16 +112,7 @@ export default function GuardRegister() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const [formData, setFormData] = useState({
-  firstName: "",
-  lastName: "",
-  gender: "",          // ✅ ADDED
-  email: "",
-  password: "",
-  countryCode: "+91",
-  phone: "",
-});
-
+  
   const [touched, setTouched] = useState({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -119,6 +141,17 @@ export default function GuardRegister() {
     setTouched((s) => ({ ...s, [e.target.name]: true }));
   };
 
+  const onKeyboardChange = (input) => {
+    if (!activeInput) return;
+
+    if (!isHindi) return;   // ⭐ important
+
+    setFormData((prev) => ({
+      ...prev,
+      [activeInput]: input
+    }));
+  };
+
   const showError = (title, text) => {
     MySwal.fire({
       icon: "error",
@@ -143,7 +176,15 @@ export default function GuardRegister() {
     setSubmitAttempted(true);
 
     if (!formValid) {
-      showError("Fix required fields", "Please fill all required fields correctly before submitting.");
+      showError(
+        t("guardRegister.errors.fixRequired"),
+        t("guardRegister.errors.fillRequired")
+      );
+      return;
+    }
+
+    if (formData.phone.length !== 10) {
+      alert("Phone number must be exactly 10 digits");
       return;
     }
 
@@ -154,8 +195,9 @@ export default function GuardRegister() {
   lastName: formData.lastName.trim(),
   gender: formData.gender,        // ✅ ADDED
   email: formData.email ? formData.email.trim().toLowerCase() : null,
-  phone: `${formData.countryCode}-${formData.phone.replace(/\D/g, "")}`,
+  phone: formData.phone,
   password: formData.password,
+  
 };
 
     try {
@@ -175,15 +217,15 @@ export default function GuardRegister() {
       }
 MySwal.fire({
   icon: "success",
-  title: "Guard Registered Successfully 🎉",
+  title: t("guardRegister.success.registered"),
   html: `
     <div style="text-align:left">
-      <p><strong>Assigned Guard ID:</strong></p>
+      <p><strong>${t("guardRegister.success.assignedId")}</strong></p>
       <p style="font-size:22px;font-weight:700;color:#8B5E3C">
         ${data.guardId}
       </p>
       <p style="margin-top:10px;color:#555">
-        Please remember this Guard ID for future login.
+        ${t("guardRegister.success.rememberId")}
       </p>
     </div>
   `,
@@ -196,7 +238,6 @@ MySwal.fire({
   gender: "",          // ✅ ADDED
   email: "",
   password: "",
-  countryCode: "+91",
   phone: "",
 });
 
@@ -205,7 +246,10 @@ MySwal.fire({
       setLoading(false);
     } catch (err) {
       console.error("Guard registration network error:", err);
-      showError("Network error", "Unable to reach server. Please try again later.");
+      showError(
+        t("guardRegister.errors.networkError"),
+        t("guardRegister.errors.networkMessage")
+      );      
       setLoading(false);
     }
   };
@@ -233,57 +277,124 @@ MySwal.fire({
 
       <main className="flex-grow w-full max-w-5xl mx-auto px-6 py-16 text-brown">
         <h2 className="text-4xl md:text-5xl mb-12 text-center bg-clip-text text-transparent bg-gradient-to-r from-[#C79A63] via-[#8B5E3C] to-[#4B2E1E] font-extrabold tracking-wide leading-relaxed pb-2">
-          Guard Registration Form
+          {t("guardRegister.title")}
         </h2>
+
+
 
         <form
           onSubmit={handleSubmit}
           className="bg-brown/20 p-10 md:p-12 rounded-3xl shadow-2xl space-y-6 max-w-3xl mx-auto"
           noValidate
         >
-          {/* First Name */}
-          <label className="relative">
-            <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
-              <span>First Name <span className="text-red-600">*</span></span>
-              <Icon ok={firstNameValid} />
-            </div>
-            <input
-              type="text"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              required
-              className={`w-full px-4 py-3 rounded-xl border ${ (touched.firstName || submitAttempted) && formData.firstName.trim().length === 0 ? "border-red-500" : "border-brown/50" } focus:outline-none focus:ring-2 focus:ring-brown/70`}
-            />
-            {(touched.firstName || submitAttempted) && formData.firstName.trim().length === 0 && (
-              <p className="text-red-600 text-sm mt-1">First name is required.</p>
-            )}
-          </label>
+        <label className="relative">
+        <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
+          <span>
+            {t("guardRegister.firstName")} <span className="text-red-600">*</span>
+          </span>
+          <Icon ok={firstNameValid} />
+        </div>
+
+        <div className="relative">
+          <input
+            type="text"
+            name="firstName"
+            value={formData.firstName}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                firstName: e.target.value
+              }))
+            }
+            onBlur={handleBlur}
+            onFocus={() => setActiveInput("firstName")}
+            required
+            className={`w-full px-4 py-3 pr-32 rounded-xl border ${
+              (touched.firstName || submitAttempted) && formData.firstName.trim().length === 0
+                ? "border-red-500"
+                : "border-brown/50"
+            } focus:outline-none focus:ring-2 focus:ring-brown/70`}
+          />
+
+          {isHindi && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveInput("firstName");
+                setShowKeyboard(true);
+              }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow"
+            >
+              हिंदी कीबोर्ड खोलें
+            </button>
+          )}
+        </div>
+
+        {(touched.firstName || submitAttempted) &&
+          formData.firstName.trim().length === 0 && (
+            <p className="text-red-600 text-sm mt-1">
+              {t("guardRegister.errors.firstNameRequired")}
+            </p>
+          )}
+      </label>
 
           {/* Last Name */}
           <label className="relative">
-            <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
-              <span>Last Name <span className="text-red-600">*</span></span>
-              <Icon ok={lastNameValid} />
-            </div>
+          <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
+            <span>
+              {t("guardRegister.lastName")} <span className="text-red-600">*</span>
+            </span>
+            <Icon ok={lastNameValid} />
+          </div>
+
+          <div className="relative">
             <input
               type="text"
               name="lastName"
               value={formData.lastName}
-              onChange={handleChange}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  lastName: e.target.value
+                }))
+              }
               onBlur={handleBlur}
+              onFocus={() => setActiveInput("lastName")}
               required
-              className={`w-full px-4 py-3 rounded-xl border ${ (touched.lastName || submitAttempted) && formData.lastName.trim().length === 0 ? "border-red-500" : "border-brown/50" } focus:outline-none focus:ring-2 focus:ring-brown/70`}
+              className={`w-full px-4 py-3 pr-32 rounded-xl border ${
+                (touched.lastName || submitAttempted) && formData.lastName.trim().length === 0
+                  ? "border-red-500"
+                  : "border-brown/50"
+              } focus:outline-none focus:ring-2 focus:ring-brown/70`}
             />
-            {(touched.lastName || submitAttempted) && formData.lastName.trim().length === 0 && (
-              <p className="text-red-600 text-sm mt-1">Last name is required.</p>
+
+            {isHindi && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveInput("lastName");
+                  setShowKeyboard(true);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg shadow"
+              >
+                 हिंदी कीबोर्ड खोलें
+              </button>
             )}
-          </label>
+          </div>
+
+          {(touched.lastName || submitAttempted) &&
+            formData.lastName.trim().length === 0 && (
+              <p className="text-red-600 text-sm mt-1">
+                {t("guardRegister.errors.lastNameRequired")}
+              </p>
+            )}
+        </label>
+
+
             {/* Gender */}
 <label className="relative">
   <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
-    <span>Gender <span className="text-red-600">*</span></span>
+    <span>{t("guardRegister.gender")} <span className="text-red-600">*</span></span>
     <Icon ok={formData.gender.length > 0} />
   </div>
 
@@ -299,21 +410,26 @@ MySwal.fire({
         : "border-brown/50"
     } focus:outline-none focus:ring-2 focus:ring-brown/70`}
   >
-    <option value="">Select Gender</option>
-    <option value="Male">Male</option>
-    <option value="Female">Female</option>
-    <option value="Other">Other</option>
+    <option value="">{t("guardRegister.selectGender")}</option>
+    <option value="Male">{t("guardRegister.male")}</option>
+    <option value="Female">{t("guardRegister.female")}</option>
+    <option value="Other">{t("guardRegister.other")}</option>
   </select>
 
   {(touched.gender || submitAttempted) && !formData.gender && (
-    <p className="text-red-600 text-sm mt-1">Gender is required.</p>
+    <p className="text-red-600 text-sm mt-1">{t("guardRegister.errors.genderRequired")}</p>
   )}
 </label>
 
           {/* Email (optional) */}
           <label className="relative">
             <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
-              <span>Email Address <span className="text-brown/60 text-xs">(optional)</span></span>
+              <span>
+                {t("guardRegister.emailAddress")}{" "}
+                <span className="text-brown/60 text-xs">
+                  {t("guardRegister.optional")}
+                </span>
+              </span>
               <Icon ok={formData.email.length === 0 ? false : emailValid} />
             </div>
             <input
@@ -325,18 +441,18 @@ MySwal.fire({
               className={`w-full px-4 py-3 rounded-xl border ${ (touched.email || submitAttempted) && formData.email && !emailValid ? "border-red-500" : "border-brown/50" } focus:outline-none focus:ring-2 focus:ring-brown/70`}
             />
             {(submitAttempted && formData.email && !emailValid) && (
-              <p className="text-red-600 text-sm mt-1">Please enter a valid email address.</p>
+              <p className="text-red-600 text-sm mt-1">{t("guardRegister.errors.invalidEmail")}</p>
             )}
           </label>
 
           {/* Password */}
           <label className="relative">
             <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
-              <span>Password <span className="text-red-600">*</span></span>
-              <Icon ok={formData.password.length > 0 && passwordValid} />
+                <span>{t("guardRegister.password")} <span className="text-red-600">*</span></span>              <Icon ok={formData.password.length > 0 && passwordValid} />
             </div>
             <input
               type="password"
+              placeholder={t("guardRegister.passwordPlaceholder")}
               name="password"
               value={formData.password}
               onChange={handleChange}
@@ -346,12 +462,19 @@ MySwal.fire({
               autoComplete="new-password"
             />
             <div className="mt-2 text-sm">
-              <div>Password strength: <strong>{["Very weak","Weak","Okay","Good","Strong"][pw.score]}</strong></div>
+              <div>{t("guardRegister.passwordStrength")}: <strong>{[
+                    t("guardRegister.veryWeak"),
+                    t("guardRegister.weak"),
+                    t("guardRegister.okay"),
+                    t("guardRegister.good"),
+                    t("guardRegister.strong")
+                  ][pw.score]}</strong>
+              </div>
               <ul className="ml-4 list-disc text-brown/70">
-                <li className={pw.rules.length ? "text-green-700" : "text-red-600"}>Minimum 8 characters</li>
-                <li className={pw.rules.uppercase ? "text-green-700" : "text-red-600"}>At least one uppercase</li>
-                <li className={pw.rules.number ? "text-green-700" : "text-red-600"}>At least one number</li>
-                <li className={pw.rules.special ? "text-green-700" : "text-red-600"}>At least one special char</li>
+                <li className={pw.rules.length ? "text-green-700" : "text-red-600"}>{t("guardRegister.minChars")}</li>
+                <li className={pw.rules.uppercase ? "text-green-700" : "text-red-600"}>{t("guardRegister.oneUppercase")}</li>
+                <li className={pw.rules.number ? "text-green-700" : "text-red-600"}>{t("guardRegister.oneNumber")}</li>
+                <li className={pw.rules.special ? "text-green-700" : "text-red-600"}>{t("guardRegister.oneSpecial")}</li>
               </ul>
             </div>
           </label>
@@ -359,36 +482,38 @@ MySwal.fire({
           {/* Phone */}
           <label className="relative">
             <div className="flex items-center justify-between mb-2 font-semibold text-sm uppercase text-brown/80">
-              <span>Phone Number <span className="text-red-600">*</span></span>
+              <span>{t("guardRegister.phoneNumber")} <span className="text-red-600">*</span></span>
               <Icon ok={formData.phone.length > 0 && phoneValid} />
             </div>
             <div className="flex gap-3">
-              <select
-                name="countryCode"
-                value={formData.countryCode}
-                onChange={handleChange}
-                className="px-3 py-3 rounded-xl border border-brown/50 focus:outline-none focus:ring-2 focus:ring-brown/70"
-              >
-                {countryOptions.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name} ({c.code})
-                  </option>
-                ))}
-              </select>
-
               <input
                 type="tel"
                 name="phone"
                 value={formData.phone}
-                onChange={handleChange}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, "");
+                  if (value.length <= 10) {
+                    setFormData({ ...formData, phone: value });
+                  }
+                }}
                 onBlur={handleBlur}
-                placeholder="Enter phone number"
                 required
-                className={`flex-1 px-4 py-3 rounded-xl border ${ (touched.phone || submitAttempted) && !phoneValid ? "border-red-500" : "border-brown/50" } focus:outline-none focus:ring-2 focus:ring-brown/70`}
+                maxLength={10}
+                pattern="\d{10}"
+                className={`w-full px-4 py-3 rounded-xl border ${
+                  (touched.phone || submitAttempted) && formData.phone.length !== 10
+                    ? "border-red-500"
+                    : "border-brown/50"
+                }`}
               />
+              {(touched.phone || submitAttempted) && formData.phone.length !== 10 && (
+                <p className="text-red-500 text-sm mt-1">
+                  {t("guardRegister.errors.phoneDigits")}
+                </p>
+              )}
             </div>
             {(submitAttempted && !phoneValid) && (
-              <p className="text-red-600 text-sm mt-1">Please enter a valid phone number for the selected country code.</p>
+              <p className="text-red-600 text-sm mt-1">{t("guardRegister.errors.invalidPhone")}</p>
             )}
           </label>
 
@@ -403,7 +528,7 @@ MySwal.fire({
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
                 </svg>
-                Registering...
+                {t("guardRegister.registering")}
               </>
             ) : (
               "Register"
@@ -411,6 +536,27 @@ MySwal.fire({
           </button>
         </form>
       </main>
+
+      {showKeyboard && isHindi && (
+        <div className="fixed bottom-0 left-0 right-0 bg-white shadow-2xl p-4 z-50">
+          <Keyboard
+            layout={hindiLayout}
+            onChange={onKeyboardChange}
+            inputName={activeInput}
+            input={formData[activeInput] || ""}
+          />
+
+          <div className="flex justify-end mt-2">
+            <button
+              type="button"
+              onClick={() => setShowKeyboard(false)}
+              className="px-4 py-2 bg-brown text-white rounded-lg"
+            >
+              कीबोर्ड छुपाएं
+            </button>
+          </div>
+        </div>
+      )}
 
       <Footer />
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import HeaderNavbar from "../../components/HeaderNavbar4";
-import Sidebar from "../../components/Sidebar";
+import Sidebar from "../../components/Sidebar3";
 import Footer from "../../components/Footer";
 import VerifyParentPassword from "./VerifyParentPassword";
 import EditParentProfile from "./EditParentProfile";

@@ -1,0 +1,670 @@
+{
+  "nav":{
+      "home": "Home",
+      "about": "About",
+      "customerCare": "Customer Care",
+      "contactUs": "Contact Us",
+      "search": "Search..."
+    },
+  "home": {
+    "welcomeTitle": "Welcome to AGSS-BV",
+    "welcomeSubtitle": "Automated Gate Security System for Banasthali Vidyapith",
+    "getStarted": "Get Started",
+
+    "features": {
+      "secureEntry": {
+        "title": "Secure Entry",
+        "desc": "Biometric and ID-based student and visitor verification."
+      },
+      "smartNotifications": {
+        "title": "Smart Notifications",
+        "desc": "Parents get instant alerts when students exit or enter campus."
+      },
+      "vehicleManagement": {
+        "title": "Vehicle Management",
+        "desc": "Automated gate control and whitelist management for vehicles."
+      }
+    }
+  },
+  "login": {
+    "title": "Login Portal",
+    "admin": "Admin",
+    "guard": "Guard",
+    "parent": "Parent",
+    "adminId": "Admin ID",
+    "guardId": "Guard ID",
+    "email": "Email",
+    "password": "Password",
+    "loginBtn": "Login",
+    "forgotPassword": "Forgot Password?",
+    "notRegistered": "Not registered?",
+    "registerAs": "Register as",
+    "adminRegNA": "Admin registration not available",
+    "enterEmailForOtp": "Enter your registered Email / ID"
+  },
+  "forgot": {
+    "title": "Forgot Password",
+    "verify": "Verify",
+    "subtitle": "Enter your registered Email / ID to receive an OTP.",
+    "emailId": "Email / ID",
+    "enterEmailId": "Enter your registered Email / ID",
+    "cancel": "Cancel",
+    "sendOtp": "Send OTP",
+    "sending": "Sending...",
+    "verifyOtp": "Verify OTP",
+    "verifying": "Verifying...",
+    "resendOtp": "Resend OTP",
+    "back": "Back",
+    "savePassword": "Save Password",
+    "saving": "Saving...",
+    "success": "Password reset successful",
+    "loginNow": "You can now login with your new password."
+  },
+  "alerts": {
+    "missingFields": "Please fill all fields",
+    "missingField": "Missing Field",
+    "loginSuccess": "Login Successful",
+    "loginFailed": "Invalid Credentials",
+    "serverError": "Please try again later"
+  },
+  "guardRegister": {
+    "title": "Guard Registration Form",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "gender": "Gender",
+    "selectGender": "Select Gender",
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "emailAddress": "Email Address",
+    "optional": "(optional)",
+    "password": "Password",
+    "passwordStrength": "Password strength",
+    "veryWeak": "Very weak",
+    "weak": "Weak",
+    "okay": "Okay",
+    "good": "Good",
+    "strong": "Strong",
+    "minChars": "Minimum 8 characters",
+    "oneUppercase": "At least one uppercase",
+    "oneNumber": "At least one number",
+    "oneSpecial": "At least one special char",
+    "phoneNumber": "Phone Number",
+    "enterPhone": "Enter phone number",
+    "register": "Register",
+    "registering": "Registering...",
+    "passwordPlaceholder": "Enter Your Password",
+    "errors": {
+      "fixRequired": "Fix required fields",
+      "fillRequired": "Please fill all required fields correctly before submitting.",
+      "firstNameRequired": "First name is required.",
+      "lastNameRequired": "Last name is required.",
+      "genderRequired": "Gender is required.",
+      "invalidEmail": "Please enter a valid email address.",
+      "invalidPhone": "Please enter a valid phone number for the selected country code.",
+      "registrationFailed": "Registration failed",
+      "networkError": "Network error",
+      "networkMessage": "Unable to reach server. Please try again later.",
+      "phoneDigits": "Phone number must be exactly 10 digits"
+    },
+    "success": {
+      "registered": "Guard Registered Successfully 🎉",
+      "assignedId": "Assigned Guard ID:",
+      "rememberId": "Please remember this Guard ID for future login."
+    }
+  },
+  "parentRegister": {
+    "title": "Parent Registration",
+
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "emailAddress": "Email Address",
+    "password": "Password",
+    "passwordStrength": "Password strength",
+    "phoneNumber": "Phone Number",
+    "enterPhone": "Enter phone number",
+
+    "minChars": "Minimum 8 characters",
+    "oneUppercase": "At least one uppercase",
+    "oneNumber": "At least one number",
+    "oneSpecial": "At least one special char",
+
+    "veryWeak": "Very weak",
+    "weak": "Weak",
+    "okay": "Okay",
+    "good": "Good",
+    "strong": "Strong",
+    "passwordPlaceholder":"Enter Your Password",
+
+    "register": "Register",
+    "registering": "Registering...",
+    "phonePlaceholder": "Enter 10 digit mobile number",
+
+    "errors": {
+      "firstNameRequired": "First name is required.",
+      "lastNameRequired": "Last name is required.",
+      "invalidEmail": "Please enter a valid email address.",
+      "invalidPhone": "Enter a valid phone number.",
+      "fixRequired": "Fix required fields",
+      "fillRequired": "Please fill all required fields correctly before submitting.",
+      "registrationFailed": "Registration failed",
+      "networkError": "Network Error",
+      "networkMessage": "Unable to reach the server. Please try again later."
+    },
+
+    "success": {
+      "registered": "Registered",
+      "parentRegistered": "Parent registered successfully 🎉"
+    }
+  },
+  "contact": {
+    "title": "Let’s Talk 💬",
+    "subtitle": "Questions, feedback, or help? Switch tabs or tap cards to explore ✨",
+    "tabs": {
+      "info": "📞 Contact Info",
+      "form": "✉️ Contact Form"
+    },
+    "tapToExpand": "Tap to expand ↗",
+
+    "form": {
+      "name": "👤 Your Name",
+      "email": "📧 Email Address",
+      "phone": "📞 Phone Number",
+      "subject": "📝 Subject",
+      "message": "💬 Your Message",
+      "submit": "Send Message 🚀"
+    },
+
+    "alert": {
+      "successTitle": "Message Sent ✨",
+      "successText": "Thanks for reaching out! We’ll contact you soon.",
+      "errorTitle": "Oops!",
+      "errorText": "Something went wrong",
+      "serverTitle": "Server Error ❌",
+      "serverText": "Please try again later"
+    },
+
+    "infoCards": [
+      {
+        "emoji": "📍",
+        "title": "Visit Us",
+        "short": "Banasthali Vidyapith, Rajasthan",
+        "full": "Banasthali Vidyapith\nP.O. Banasthali Vidyapith\nRajasthan – 304022, India"
+      },
+      {
+        "emoji": "📧",
+        "title": "Email Us",
+        "short": "support@rakshapeeth.com",
+        "full": "General: info@rakshapeeth.com\nSupport: support@rakshapeeth.com\nSecurity: security@rakshapeeth.com"
+      },
+      {
+        "emoji": "📞",
+        "title": "Call Us",
+        "short": "+91 98765 43210",
+        "full": "Main Office: +91 12345 67890\nSecurity Desk: +91 98765 43210\nEmergency: +91 11111 22222"
+      },
+      {
+        "emoji": "🕐",
+        "title": "Office Hours",
+        "short": "9 AM – 6 PM",
+        "full": "Wed – Mon: 9:00 AM – 6:00 PM\nTuesday: Closed\n(Security Desk works 24/7)"
+      }
+    ]
+  },
+  "customerCare": {
+    "title": "Customer Care",
+    "subtitle": "Welcome to Rakshapeeth’s Customer Care page. Find solutions to common questions and get instant assistance.",
+
+    "faq1": {
+      "question": "How do I register on the website?",
+      "answer": "To register, visit the Register page and fill in the required details. Once submitted, your account will be verified and activated. If you face issues, ensure you have a stable internet connection or contact Customer Care."
+    },
+
+    "faq2": {
+      "question": "How do I log in if I’m facing issues?",
+      "answer": "Use the Login page with your registered credentials. If login fails, double-check your username and password, or use the 'Forgot Password' option. Persistent issues may be due to cache or network problems."
+    },
+
+    "faq3": {
+      "question": "How do I fill out the Pre-Visit Form, and what should I do if it doesn’t work?",
+      "answer": "The Pre-Visit Form is on both the Visitor and Parent pages. Fill all details and submit. If it doesn’t load, it may be a network issue — please contact Customer Care."
+    },
+
+    "faq4": {
+      "question": "What should I do if there’s a problem with the iris scan or number plate scanning system?",
+      "answer": "Check that the scanning device is clean, connected, and aligned. If issues persist, contact Technical Support via Customer Care."
+    },
+
+    "faq5": {
+      "question": "How can I send an alert to the admin?",
+      "answer": "Authorized users can send alerts to the admin from their dashboard. If your alert isn’t sending, verify your connection and contact support."
+    },
+
+    "faq6": {
+      "question": "What should I do if there’s an issue with the parent notification system?",
+      "answer": "If parents aren’t receiving notifications, verify their contact info and your connection. If the issue continues, report it via Customer Care."
+    },
+
+    "faq7": {
+      "question": "Who are authorized users, and what are their responsibilities?",
+      "answer": "Authorized users include admin, parents, and daily visitors. They must protect their credentials and report suspicious activity."
+    },
+
+    "faq8": {
+      "question": "How can I view expected visitors?",
+      "answer": "Guards and authorized staff can view expected visitors under the 'View Visitors' option in the Guard Page sidebar."
+    }
+  },
+  
+  "about": {
+    "title": "About Us",
+    "para1": "Rakshapeeth is an advanced automated gate security system designed specifically for universities and educational institutions. Our goal is to redefine campus safety by combining cutting-edge technology with intelligent automation — ensuring a secure, efficient, and transparent access management experience for students, staff, and visitors.",
+    "para2": "For students, Rakshapeeth offers a dual-layer verification system that combines iris recognition with student ID scanning. This ensures that every individual entering the campus is verified beyond doubt, creating a reliable and tamper-proof layer of protection for the institution.",
+    "para3": "When it comes to visitors, Rakshapeeth provides a truly smart experience. Its number plate recognition system automatically scans and validates incoming vehicles, while unregistered guests can still be logged manually for security tracking. Visitors can also submit pre-visit requests, making entry more convenient and organized. If a blacklisted user or vehicle is detected, Rakshapeeth immediately triggers an alert to security personnel, ensuring that potential threats are addressed instantly and effectively.",
+    "para4": "Safety goes beyond the gate. With Rakshapeeth’s real-time parent notification system, parents receive instant alerts whenever their child enters or exits the campus. This promotes peace of mind, transparency, and trust between families and institutions.",
+    "para5": "At its core, Rakshapeeth is more than a security system — it’s a vision for safer campuses through innovation. By merging advanced verification, intelligent monitoring, and real-time communication, Rakshapeeth empowers universities to create a secure and connected environment where safety is effortless, reliable, and future-ready."
+  },
+  "footer": {
+    "tagline": "Automated Gate Security System for Banasthali Vidyapith.",
+    "quickLinks": "Quick Links",
+    "connect": "Connect",
+    "home": "Home",
+    "about": "About",
+    "customerCare": "Customer Care",
+    "contactUs": "Contact Us",
+    "email": "Email",
+    "phone": "Phone",
+    "rights": "All rights reserved."
+  },
+   "sidebar": {
+    "menu": "Menu",
+    "register": "Register",
+    "guard": "Guard",
+    "parent": "Parent",
+    "login": "Login",
+    "preVisit": "Pre-Visit Form",
+    "feedback": "Feedback"
+  },
+  "feedback": {
+    "title": "Feedback Form",
+    "name": "Name",
+    "email": "Email",
+    "type": "Feedback Type",
+    "message": "Message",
+    "submit": "Submit Feedback",
+    "submitting": "Submitting...",
+    "successTitle": "Thank You!",
+    "successMessage": "Your feedback has been submitted successfully.",
+    "errorTitle": "Error",
+    "errorMessage": "Failed to submit feedback",
+    "serverError": "Server error. Please try again later.",
+    "types": {
+      "suggestion": "Suggestion",
+      "bug": "Bug Report",
+      "compliment": "Compliment",
+      "other": "Other"
+    },
+    "errors": {
+      "nameRequired": "Name is required",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Please enter a valid email address",
+      "messageRequired": "Message is required"
+    }
+  },
+  "previsit": {
+  "title": "Pre-Visit Form",
+  "visitorName": "Visitor Name",
+  "visitorplaceholderName": "Enter visitor name",
+  "studentName": "Student Name (optional)",
+  "studentplaceholderName": "Enter student name (optional)",
+  "studentId": "Student ID (optional)",
+  "studentplaceholderId": "Enter student ID (optional)",
+  "idProofType": "ID Proof Type",
+  "selectIdProof": "Select ID Proof",
+  "idProofNumber": "ID Proof Number",
+  "idNumberPlaceholder": "Enter selected ID proofs number",
+  "vehicleType": "Vehicle Type",
+  "selectVehicleType": "Select Vehicle Type",
+  "privateVehicle": "Private Vehicle",
+  "publicTransport": "Public Transport",
+  "withoutVehicle": "Without Vehicle",
+  "vehicleNumber": "Vehicle Number",
+  "vehicleNumberPlaceholder": "Enter vehicle number",
+  "dateOfVisit": "Date of Visit",
+  "reasonOfVisit": "Reason of Visit",
+  "selectReason": "Select Reason",
+  "pleaseSpecify": "Please Specify",
+  "phoneNumber": "Phone Number",
+  "phoneNumberPlaceholder": "Enter phone number",
+  "numberOfPeople": "Number of People",
+  "numberOfPeoplePlaceholder": "Enter number of people",
+  "companionDetails": "Companion Details",
+  "companionName": "Companion {{index}} Name",
+  "companionPhone": "Companion {{index}} Phone",
+  "submit": "Submit Form",
+
+  "errors": {
+    "required": "This field is required",
+    "selectDate": "Please select a date",
+    "selectReason": "Please select a reason",
+    "invalidPhone": "Please enter a valid phone number (6-15 digits)",
+    "invalidId": "Invalid {{type}} format. Please enter a valid ID",
+    "specifyReason": "Please specify the reason",
+    "numPeople": "Please enter number of people",
+    "visitorNameRequired": "Visitor name is required",
+    "idProofTypeRequired": "ID Proof Type is required",
+    "visitorIdProofRequired": "ID Proof Number is required",
+    "dateOfVisitRequired": "Date of Visit is required",
+    "reasonOfVisitRequired": "Reason of Visit is required",
+    "otherReasonRequired": "Please specify the reason for visit",
+    "phoneInvalid": "Phone number must be of 10 digits"
+    
+  },
+
+  "reason": {
+    "academic": "Academic Inquiry",
+    "meetChild": "Meet Child",
+    "delivery": "Delivery / Parcel",
+    "meetingFaculty": "Meeting Faculty",
+    "alumni": "Alumni",
+    "other": "Other"
+  }
+},
+"guarddashboard": {
+  "title": "Guard Dashboard",
+  "description": "Smart monitoring and visitor control system.",
+  "currentTime": "Current Time",
+  "expectedVisitors": "Expected Visitors Today",
+  "visitorInfo": "Based on approved pre-visit requests.",
+  "manualEntry": "Manual Entry",
+  "manualEntryDesc": "Log visitor details manually in case of scan errors.",
+  "recordEntry": "Record Entry",
+  "irisScan": "Iris Scan",
+  "irisScanDesc": "Verify pedestrian identity using biometric iris recognition.",
+  "startScan": "Start Scan",
+  "numberPlateScan": "Number Plate Scan",
+  "numberPlateScanDesc": "Scan vehicle plates for quick entry authorization.",
+  "scanVehicle": "Scan Vehicle",
+  "fetchVisitorsError": "Failed to fetch expected visitors:"
+},
+"guardSideBar": {
+  "title": "Menu",
+  "dashboard": "Dashboard",
+  "manualEntry": "Manual Entry",
+  "verifyIris": "Verify Iris",
+  "vehicleVerification": "Vehicle Verification",
+  "viewVisitors": "View Visitors"
+},
+  "guardManualEntry": {
+    "title": "Manual Visitor Entry",
+    "description": "Record visitor details manually when automated systems are unavailable",
+    "visitorDetails": "Visitor Details",
+    "visitorName": "Full Name *",
+    "phoneNo": "Phone Number *",
+    "vehicle": "Vehicle Information",
+    "idVerification": "ID Verification",
+    "visitReason1": "Visit Reason",
+    "otherReason": "Please specify reason *",
+    "submit": "RECORD MANUAL ENTRY",
+    "placeholder": {
+      "vehicleNo": "Vehicle Number (optional)",
+      "idProof": "Select ID Type *",
+      "idProofNumber": "ID Proof Number *"
+    },
+    "idProof": {
+      "aadhaar": "Aadhaar Card",
+      "pan": "PAN Card",
+      "dl": "Driving License"
+    },
+    "visitReason": {
+      "delivery": "Delivery",
+      "maintenance": "Maintenance",
+      "officialWork": "Official Work",
+      "parentGuardian": "Parent / Guardian",
+      "alumni": "Alumni",
+      "other": "Other"
+    },
+    "error": {
+      "nameRequired": "Visitor name is required",
+      "phoneInvalid": "Please enter a valid 10-digit phone number",
+      "vehicleNoInvalid": "Please enter a valid vehicle number (e.g., RJ14AB1234)",
+      "idProofTypeRequired": "Please select ID proof type",
+      "idProofNumberRequired": "ID proof number is required",
+      "aadhaarInvalid": "Aadhaar must be 12 digits",
+      "panInvalid": "PAN format: 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)",
+      "dlInvalid": "Driving License format is invalid",
+      "reasonOfVisitRequired": "Please select reason for visit",
+      "otherReasonRequired": "Please specify reason when selecting Other/Alumni"
+    },
+    "success": {
+      "title": "Entry Recorded",
+      "message": "Manual visitor entry saved successfully."
+    }
+  },
+  "faceConsent": {
+    "title": "Face Enrollment Consent",
+    "studentId": "Student ID",
+    "consentText": "By proceeding, you consent to the capture and processing of facial biometric data solely for campus security purposes.",
+    "consentText2": "Data will be stored securely and used strictly in accordance with institutional policies.",
+    "agreeLabel": "I agree to the above terms and provide my consent for face enrollment",
+    "button": "Start Face Enrollment",
+    "error": {
+      "consentRequired": "Consent Required",
+      "consentMessage": "You must provide consent before proceeding.",
+      "sessionExpired": "Session Expired",
+      "sessionMessage": "Please register the student first.",
+      "failed": "Failed",
+      "failedMessage": "Unable to start enrollment"
+    },
+    "success": {
+      "title": "Consent Recorded",
+      "message": "The face enrollment process will now begin."
+    }
+},
+"faceEnrollment": {
+    "title": "Face Enrollment",
+    "studentId": "Student ID",
+    "samplesCaptured": "Samples Captured",
+    "cameraStatus": {
+      "error": "Camera Error",
+      "errorMessage": "Unable to access camera"
+    },
+    "buttons": {
+      "capture": "Capture",
+      "capturing": "Capturing...",
+      "proceed": "Proceed"
+    },
+    "messages": {
+      "limitReached": "Limit Reached",
+      "limitReachedMessage": "Maximum of 8 samples allowed",
+      "insufficientSamples": "Insufficient Samples",
+      "insufficientSamplesMessage": "Please capture at least {min} face images",
+      "captureFailed": "Capture Failed",
+      "tryAgain": "Try Again",
+      "studentNotRegistered": "Student Not Registered",
+      "error": "Error"
+    },
+    "guidelines": {
+      "minRequired": "✔ Minimum {min} images required",
+      "maxAllowed": "✔ Maximum {max} images allowed",
+      "angleHint": "✔ Slightly change your angle for each capture"
+    }
+},
+
+  "faceTraining": {
+    "title": "Securing Biometric Profile",
+    "loadingMessage": "Please wait while we generate your face model.",
+    "studentId": "Student ID",
+    "processingComplete": "Processing complete. Redirecting...",
+    "error": {
+      "sessionExpired": "Session Expired",
+      "sessionMessage": "Student registration not found.",
+      "trainingFailed": "Training Failed",
+      "trainingFailedMessage": "Unable to generate face model. Please redo the enrollment."
+    },
+    "success": {
+      "title": "Biometric Setup Complete",
+      "message": "Face profile secured successfully."
+    }
+  },
+  
+  "guardSettings": {
+    "title": "Guard Settings",
+    "subtitle": "Profile & Security Management",
+    "profileCard": {
+      "title": "Guard Profile",
+      "loading": "Loading profile...",
+      "noData": "No guard data found",
+      "fields": {
+        "name": "Name",
+        "guardId": "Guard ID",
+        "phone": "Phone Number",
+        "email": "Email"
+      }
+    },
+    "securityCard": {
+      "title": "Edit Profile & Security",
+      "description": "Verify your identity before making sensitive changes.",
+      "button": "Authenticate & Proceed →"
+    },
+    "error": {
+      "authRequired": "Authentication required. Please log in again.",
+      "fetchFailed": "Failed to load guard profile"
+    }
+  },
+  
+  "verifyIris": {
+    "title": "Iris Verification",
+    "subtitle": "Automated Gate Security System – AGSS-BV",
+    "studentId": "Student ID",
+    "studentIdPlaceholder": "BTBTC23001",
+    "uploadLabel": "Upload Iris Image (Optional)",
+    "camera": {
+      "open": "Open Camera",
+      "close": "Close Camera",
+      "capture": "Capture Photo",
+      "recapture": "Retake Photo"
+    },
+    "button": "Verify Iris",
+    "loading": "Verifying iris...",
+    "status": {
+      "entryAllowed": "✅ Entry Allowed",
+      "exitAllowed": "✅ Exit Allowed",
+      "accessDenied": "❌ Access Denied",
+      "denied": "❌ Denied",
+      "error": "❌ Error"
+    },
+    "alerts": {
+      "missingId": {
+        "title": "ID Not Found",
+        "text": "Student ID is required"
+      },
+      "missingImage": {
+        "title": "Image Not Found",
+        "text": "Please capture or upload an iris image"
+      },
+      "accessDenied": {
+        "title": "Access Denied ❌",
+        "text": "Iris does not match",
+        "sendAlert": "🚨 Send Alert to Admin",
+        "cancel": "Close"
+      },
+      "entryAllowed": {
+        "title": "Entry Allowed ✅",
+        "date": "Date",
+        "time": "Time"
+      },
+      "exitAllowed": {
+        "title": "Exit Allowed ✅"
+      },
+      "exitDenied": {
+        "title": "Exit Denied 🚫"
+      },
+      "studentNotFound": {
+        "title": "Student Not Found 🚫",
+        "text": "Please check the details"
+      },
+      "error": "Error"
+    }
+  },
+  "vehicleVerification": {
+    "tabs": {
+      "fourWheeler": "🚗 Four Wheeler",
+      "twoWheeler": "🏍 Two Wheeler"
+    }
+  },
+
+  "vehicleNumberPlate": {
+    "title": "Vehicle Number Plate Verification",
+    "subtitle": "Automated Gate Security System – AGSS-BV",
+    "uploadLabel": "Upload Vehicle Image",
+    "scanButton": "Scan Number Plate",
+    "processing": "Processing image...",
+    "detectedPlate": "Detected Plate",
+    "sendAlert": "🚨 Send Alert to Admin",
+    "retryMessage": "Please retry scanning or proceed with manual verification",
+    "status": {
+      "notDetected": "Not Detected",
+      "error": "Error",
+      "allowed": "Allowed",
+      "denied": "Denied",
+      "manualRequired": "Manual Required"
+    },
+    "messages": {
+      "noImage": "Please upload a vehicle image",
+      "retryScan": "Please retry scanning or proceed with manual verification",
+      "serverError": "Server error — Please try again"
+    }
+  },
+  
+  "verifyTwoWheelerPlate": {
+    "title": "Two-Wheeler Vehicle Number Plate Verification",
+    "subtitle": "Automated Gate Security System – AGSS-BV",
+    "uploadLabel": "Upload Vehicle Image",
+    "scanButton": "Scan Number Plate",
+    "processing": "Processing image...",
+    "detectedPlate": "Detected Plate",
+    "sendAlert": "🚨 Send Alert to Admin",
+    "retryMessage": "Please retry scanning or proceed with manual verification",
+    "status": {
+      "notDetected": "Not Detected",
+      "error": "Error",
+      "allowed": "Allowed",
+      "denied": "Denied",
+      "manualRequired": "Manual Required"
+    },
+    "messages": {
+      "noImage": "Please upload a vehicle image",
+      "retryScan": "Please retry scanning or proceed with manual verification",
+      "serverError": "Server error — Please try again"
+    }
+  },
+  "todayVisitors": {
+    "title": "Today's Expected Visitors",
+    "description": "Based on approved pre-visit requests. Monitor and manage visitor flow efficiently.",
+    "searchPlaceholder": "Search by name, phone, vehicle or reason",
+    "filter": {
+      "allVisitors": "All Visitors",
+      "parent": "Parent",
+      "nonParent": "Non-Parent"
+    },
+    "noVisitors": "No visitors scheduled for today.",
+    "visitorCard": {
+      "phone": "Phone",
+      "vehicle": "Vehicle",
+      "companions": "Companions",
+      "reason": "Reason",
+      "allowEntry": "Allow Entry"
+    }
+  }
+
+
+}
+
+
+
+
+
+
+
+  

@@ -1,5 +1,6 @@
 //verifyIris.js
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next"; // 👈 Add this import
 import HeaderNavbar from "../../components/HeaderNavbar3";
 import Sidebar from "../../components/Sidebar2";
 import Footer from "../../components/Footer";
@@ -9,6 +10,7 @@ import GuardNotificationsBar from "../../components/GuardNotificationsBar";
 import Swal from "sweetalert2";
 
 export default function VerifyIris() {
+  const { t } = useTranslation(); // 👈 Add this hook
   const [studentId, setStudentId] = useState("");
   const [image, setImage] = useState(null);
   const [status, setStatus] = useState("");
@@ -16,9 +18,9 @@ export default function VerifyIris() {
   const [streaming, setStreaming] = useState(false);
   const [captured, setCaptured] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-const [alertOpen, setAlertOpen] = useState(false);
-const [failureReason, setFailureReason] = useState("");
-const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [failureReason, setFailureReason] = useState("");
+  const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -45,7 +47,7 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
       videoRef.current.srcObject = streamRef.current;
     }
     console.log("alertOpen:", alertOpen);
-  }, [streaming, captured,alertOpen]);
+  }, [streaming, captured, alertOpen]);
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -78,167 +80,170 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
 
   /* ================= VERIFY LOGIC (UNCHANGED) ================= */
   const handleVerify = async () => {
-  if (!studentId) {
-    Swal.fire("Missing ID", "Student ID is required", "warning");
-    return;
-  }
-
-  if (!image) {
-    Swal.fire("Missing Image", "Capture or upload iris image", "warning");
-    return;
-  }
-
-  setLoading(true);
-  setStatus("");
-
-  try {
-    const formData = new FormData();
-    formData.append("student_id", studentId);
-    formData.append("image", image, "iris.jpg");
-
-    /* ================= TRY ENTRY FIRST ================= */
-    let res = await fetch(ENTRY_URL, {
-      method: "POST",
-      body: formData
-    });
-
-    let data = await res.json();
-
-    // ❌ Iris mismatch (common for entry & exit)
-    if (data.match === false) {
-  setLoading(false);
-  setFailureReason("Iris mismatch");
-  setAlertType("ENTRY");
-
-  Swal.fire({
-    title: "Access Denied ❌",
-    text: "Iris mismatch",
-    icon: "error",
-    showCancelButton: true,
-    confirmButtonText: "🚨 Send Alert to Admin",
-    cancelButtonText: "Close"
-  }).then((result) => {
-    if (result.isConfirmed) {
-      Swal.close();          // 🔥 ADD THIS
-      setAlertOpen(true);
-    }
-  });
-
-  setStatus("NOT MATCH ❌ Access Denied");
-  return;
-}
-
-
-
-    // ✅ ENTRY ALLOWED
-    if (data.match === true && data.entryAllowed === true) {
-      setLoading(false);
-      Swal.fire({
-        title: "Entry Allowed ✅",
-        html: `
-          <b>Date:</b> ${data.entryDate}<br/>
-          <b>Time:</b> ${data.entryTime}
-        `,
-        icon: "success"
-      });
-      setStatus("MATCH ✅ Entry Allowed");
+    if (!studentId) {
+      Swal.fire(
+        t("verifyIris.alerts.missingId.title"),
+        t("verifyIris.alerts.missingId.text"),
+        "warning"
+      );
       return;
     }
 
-    /* ================= IF ALREADY INSIDE → TRY EXIT ================= */
-   if (
-      data.match === true &&
-      data.entryAllowed === false &&
-      data.reason === "Student already inside campus"
-    ) {
-      res = await fetch(VERIFY_URL, {
+    if (!image) {
+      Swal.fire(
+        t("verifyIris.alerts.missingImage.title"),
+        t("verifyIris.alerts.missingImage.text"),
+        "warning"
+      );
+      return;
+    }
+
+    setLoading(true);
+    setStatus("");
+
+    try {
+      const formData = new FormData();
+      formData.append("student_id", studentId);
+      formData.append("image", image, "iris.jpg");
+
+      /* ================= TRY ENTRY FIRST ================= */
+      let res = await fetch(ENTRY_URL, {
         method: "POST",
         body: formData
       });
 
-      data = await res.json();
-      setLoading(false);
+      let data = await res.json();
 
-      // ❌ Iris mismatch
-     if (data.match === false) {
-  setLoading(false);
-  setFailureReason("Iris mismatch");
-  setAlertType("EXIT");   // ✅ FIXED
+      // ❌ Iris mismatch (common for entry & exit)
+      if (data.match === false) {
+        setLoading(false);
+        setFailureReason(t("verifyIris.alerts.accessDenied.text"));
+        setAlertType("ENTRY");
 
-  Swal.fire({
-    title: "Access Denied ❌",
-    text: "Iris mismatch",
-    icon: "error",
-    showCancelButton: true,
-    confirmButtonText: "🚨 Send Alert to Admin",
-    cancelButtonText: "Close"
-  }).then((result) => {
-    if (result.isConfirmed) {
-      Swal.close();        // 🔥 ADD THIS
-      setAlertOpen(true);
-    }
-  });
-
-  setStatus("NOT MATCH ❌ Access Denied");
-  return;
-}
-
-
-
-     if (data.match === true && data.exitAllowed === false) {
-  setFailureReason(data.reason);
-  setAlertType("EXIT");
-
-  Swal.fire({
-    title: "Exit Denied 🚫",
-    text: data.reason,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: "🚨 Send Alert to Admin",
-    cancelButtonText: "Close"
-  }).then((result) => {
-    if (result.isConfirmed) {
-      Swal.close();        // 🔥 ADD THIS
-      setAlertOpen(true);
-    }
-  });
-
-  setStatus(`DENIED ❌ ${data.reason}`);
-  return;
-}
-
-
-
-      // ✅ Exit allowed
-      if (data.match === true && data.exitAllowed === true) {
         Swal.fire({
-          title: "Exit Allowed ✅",
-          html: `
-            <b>Date:</b> ${data.exitDate}<br/>
-            <b>Time:</b> ${data.exitTime}
-          `,
-          icon: "success",
-          confirmButtonText: "Proceed"
+          title: t("verifyIris.alerts.accessDenied.title"),
+          text: t("verifyIris.alerts.accessDenied.text"),
+          icon: "error",
+          showCancelButton: true,
+          confirmButtonText: t("verifyIris.alerts.accessDenied.sendAlert"),
+          cancelButtonText: t("verifyIris.alerts.accessDenied.cancel")
+        }).then((result) => {
+          if (result.isConfirmed) {
+            Swal.close();
+            setAlertOpen(true);
+          }
         });
-        setStatus("MATCH ✅ Exit Allowed");
+
+        setStatus(`${t("verifyIris.status.accessDenied")}`);
         return;
       }
+
+      // ✅ ENTRY ALLOWED
+      if (data.match === true && data.entryAllowed === true) {
+        setLoading(false);
+        Swal.fire({
+          title: t("verifyIris.alerts.entryAllowed.title"),
+          html: `
+            <b>${t("verifyIris.alerts.entryAllowed.date")}:</b> ${data.entryDate}<br/>
+            <b>${t("verifyIris.alerts.entryAllowed.time")}:</b> ${data.entryTime}
+          `,
+          icon: "success"
+        });
+        setStatus(t("verifyIris.status.entryAllowed"));
+        return;
+      }
+
+      /* ================= IF ALREADY INSIDE → TRY EXIT ================= */
+      if (
+        data.match === true &&
+        data.entryAllowed === false &&
+        data.reason === "Student already inside campus"
+      ) {
+        res = await fetch(VERIFY_URL, {
+          method: "POST",
+          body: formData
+        });
+
+        data = await res.json();
+        setLoading(false);
+
+        // ❌ Iris mismatch
+        if (data.match === false) {
+          setLoading(false);
+          setFailureReason(t("verifyIris.alerts.accessDenied.text"));
+          setAlertType("EXIT");
+
+          Swal.fire({
+            title: t("verifyIris.alerts.accessDenied.title"),
+            text: t("verifyIris.alerts.accessDenied.text"),
+            icon: "error",
+            showCancelButton: true,
+            confirmButtonText: t("verifyIris.alerts.accessDenied.sendAlert"),
+            cancelButtonText: t("verifyIris.alerts.accessDenied.cancel")
+          }).then((result) => {
+            if (result.isConfirmed) {
+              Swal.close();
+              setAlertOpen(true);
+            }
+          });
+
+          setStatus(`${t("verifyIris.status.accessDenied")}`);
+          return;
+        }
+
+        if (data.match === true && data.exitAllowed === false) {
+          setFailureReason(data.reason);
+          setAlertType("EXIT");
+
+          Swal.fire({
+            title: t("verifyIris.alerts.exitDenied.title"),
+            text: data.reason,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: t("verifyIris.alerts.accessDenied.sendAlert"),
+            cancelButtonText: t("verifyIris.alerts.accessDenied.cancel")
+          }).then((result) => {
+            if (result.isConfirmed) {
+              Swal.close();
+              setAlertOpen(true);
+            }
+          });
+
+          setStatus(`${t("verifyIris.status.denied")} ${data.reason}`);
+          return;
+        }
+
+        // ✅ Exit allowed
+        if (data.match === true && data.exitAllowed === true) {
+          Swal.fire({
+            title: t("verifyIris.alerts.exitAllowed.title"),
+            html: `
+              <b>${t("verifyIris.alerts.entryAllowed.date")}:</b> ${data.exitDate}<br/>
+              <b>${t("verifyIris.alerts.entryAllowed.time")}:</b> ${data.exitTime}
+            `,
+            icon: "success",
+            confirmButtonText: "Proceed"
+          });
+          setStatus(t("verifyIris.status.exitAllowed"));
+          return;
+        }
+      }
+
+      /* ================= OTHER ENTRY DENIAL ================= */
+      setLoading(false);
+      Swal.fire(
+        t("verifyIris.alerts.studentNotFound.title"),
+        data.reason || t("verifyIris.alerts.studentNotFound.text"),
+        "warning"
+      );
+      setStatus(`${t("verifyIris.status.denied")} ${data.reason}`);
+
+    } catch (err) {
+      setLoading(false);
+      Swal.fire(t("verifyIris.alerts.error"), err.message, "error");
+      setStatus(`${t("verifyIris.status.error")} ${err.message}`);
     }
-
-    /* ================= OTHER ENTRY DENIAL ================= */
-    setLoading(false);
-    Swal.fire("Entry Denied 🚫", data.reason || "Entry not permitted", "warning");
-    setStatus(`DENIED ❌ ${data.reason}`);
-
-  } catch (err) {
-    setLoading(false);
-    Swal.fire("Error", err.message, "error");
-    setStatus("ERROR ❌ " + err.message);
-  }
-};
-
-
-
+  };
 
   /* ================= UI ================= */
   return (
@@ -262,28 +267,28 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
           w-full max-w-2xl p-12"
         >
           <h2 className="text-3xl font-extrabold text-center text-[#5C3A21]">
-            Iris Verification
+            {t("verifyIris.title")}
           </h2>
 
           <p className="text-center text-[#7B4B2A] opacity-80 mb-10">
-            Automated Gate Security System – AGSS-BV
+            {t("verifyIris.subtitle")}
           </p>
 
           {/* STUDENT ID */}
-         <label className="block text-sm font-semibold mb-2 text-[#5C3A21]">
-            Student ID
+          <label className="block text-sm font-semibold mb-2 text-[#5C3A21]">
+            {t("verifyIris.studentId")}
           </label>
           <input
             className="w-full p-4 rounded-2xl border border-[#7B4B2A]/40 bg-white
             focus:ring-2 focus:ring-[#7B4B2A] outline-none text-lg"
-            placeholder="BTBTC23001"
+            placeholder={t("verifyIris.studentIdPlaceholder")}
             value={studentId}
             onChange={(e) => setStudentId(e.target.value)}
           />
 
           {/* FILE UPLOAD */}
           <label className="block text-sm font-semibold mt-6 mb-2 text-[#5C3A21]">
-            Upload Iris Image (optional)
+            {t("verifyIris.uploadLabel")}
           </label>
           <input
             type="file"
@@ -302,7 +307,7 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
               text-[#fffaf4] py-4 rounded-2xl font-bold text-lg
               shadow-lg hover:scale-[1.03] transition"
             >
-              Open Camera
+              {t("verifyIris.camera.open")}
             </button>
           )}
 
@@ -319,13 +324,13 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
                 className="w-full mt-4 bg-[#7B4B2A] text-[#fffaf4]
                 py-4 rounded-2xl font-semibold text-lg"
               >
-                Capture Photo
+                {t("verifyIris.camera.capture")}
               </button>
               <button
                 onClick={stopCamera}
                 className="w-full mt-3 bg-red-600 text-white py-3 rounded-2xl"
               >
-                Close Camera
+                {t("verifyIris.camera.close")}
               </button>
             </>
           )}
@@ -342,13 +347,13 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
                 className="w-full mt-4 bg-[#7B4B2A] text-[#fffaf4]
                 py-4 rounded-2xl font-semibold"
               >
-                Recapture
+                {t("verifyIris.camera.recapture")}
               </button>
               <button
                 onClick={stopCamera}
                 className="w-full mt-3 bg-red-600 text-white py-3 rounded-2xl"
               >
-                Close Camera
+                {t("verifyIris.camera.close")}
               </button>
             </>
           )}
@@ -361,19 +366,19 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
             text-[#fffaf4] py-4 rounded-2xl font-bold text-lg
             shadow-xl hover:scale-[1.03] transition"
           >
-            Verify Iris
+            {t("verifyIris.button")}
           </button>
 
           {loading && (
             <p className="text-center mt-6 text-[#7B4B2A] text-lg">
-              Verifying iris…
+              {t("verifyIris.loading")}
             </p>
           )}
 
           {status && (
             <p
               className={`text-center mt-6 text-xl font-bold ${
-                status.includes("Granted")
+                status.includes("✅")
                   ? "text-green-700"
                   : "text-red-700"
               }`}
@@ -384,22 +389,22 @@ const [alertType, setAlertType] = useState(""); // ENTRY or EXIT
         </div>
       </main>
       <GuardAlertModal
-  open={alertOpen}
-  onClose={() => setAlertOpen(false)}
-  student={{
-    studentId,
-    studentName: studentId // replace later with full name if available
-  }}
-  reason={failureReason}
-  alertType={alertType}
-  guard={{
-    id: localStorage.getItem("guardId"),
-    name: localStorage.getItem("guardName")
-  }}
-/>
-<GuardNotificationsBar
-  guardId={localStorage.getItem("guardId")}
-/>
+        open={alertOpen}
+        onClose={() => setAlertOpen(false)}
+        student={{
+          studentId,
+          studentName: studentId // replace later with full name if available
+        }}
+        reason={failureReason}
+        alertType={alertType}
+        guard={{
+          id: localStorage.getItem("guardId"),
+          name: localStorage.getItem("guardName")
+        }}
+      />
+      <GuardNotificationsBar
+        guardId={localStorage.getItem("guardId")}
+      />
       <Footer />
     </div>
   );

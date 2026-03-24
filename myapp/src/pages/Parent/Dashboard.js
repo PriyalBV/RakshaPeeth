@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom"; // ✅ ADD THIS
-import Sidebar from "../../components/Sidebar";
+import Sidebar from "../../components/Sidebar3";
 import HeaderNavbar from "../../components/HeaderNavbar4";
 import Footer from "../../components/Footer";
 import { CalendarPlus, Calendar, Bell } from "lucide-react";

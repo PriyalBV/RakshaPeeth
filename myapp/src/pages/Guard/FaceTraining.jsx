@@ -1,39 +1,39 @@
 // AGSS-BV/myapp/src/pages/Guard/FaceTraining.jsx 
-import React, { useEffect,useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { useTranslation } from "react-i18next"; // 👈 Add this import
 
 import HeaderNavbar from "../../components/HeaderNavbar3";
 import Sidebar2 from "../../components/Sidebar2";
 import Footer from "../../components/Footer";
 
-
 export default function FaceTraining() {
+  const { t } = useTranslation(); // 👈 Add this hook
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [studentId, setStudentId] = useState("");
-    const hasCalledRef = useRef(false);
+  const hasCalledRef = useRef(false);
 
- useEffect(() => {
-  if (hasCalledRef.current) return;   // ⛔ block second call
-  hasCalledRef.current = true;        // ✅ mark as called
+  useEffect(() => {
+    if (hasCalledRef.current) return;   // ⛔ block second call
+    hasCalledRef.current = true;        // ✅ mark as called
 
-  const id = localStorage.getItem("student_id");
+    const id = localStorage.getItem("student_id");
 
-  if (!id) {
-    Swal.fire({
-      icon: "error",
-      title: "Session Expired",
-      text: "Student registration not found.",
-      confirmButtonColor: "#7c4a2d",
-    });
-    return;
-  }
+    if (!id) {
+      Swal.fire({
+        icon: "error",
+        title: t("faceTraining.error.sessionExpired"),
+        text: t("faceTraining.error.sessionMessage"),
+        confirmButtonColor: "#7c4a2d",
+      });
+      return;
+    }
 
-  setStudentId(id);
-  completeEnrollment(id);
-}, []);
-
+    setStudentId(id);
+    completeEnrollment(id);
+  }, [t]);
 
   const completeEnrollment = async (id) => {
     try {
@@ -47,8 +47,8 @@ export default function FaceTraining() {
       if (res.data?.success) {
         Swal.fire({
           icon: "success",
-          title: "Biometric Setup Complete",
-          text: "Face profile secured successfully.",
+          title: t("faceTraining.success.title"),
+          text: t("faceTraining.success.message"),
           confirmButtonColor: "#7c4a2d",
         });
 
@@ -60,10 +60,8 @@ export default function FaceTraining() {
     } catch (err) {
       Swal.fire({
         icon: "error",
-        title: "Training Failed",
-        text:
-          err.response?.data?.message ||
-          "Unable to generate face model. Please retry enrollment.",
+        title: t("faceTraining.error.trainingFailed"),
+        text: err.response?.data?.message || t("faceTraining.error.trainingFailedMessage"),
         confirmButtonColor: "#7c4a2d",
       });
     } finally {
@@ -88,15 +86,15 @@ export default function FaceTraining() {
                 </div>
 
                 <h2 className="text-2xl font-bold text-brown-800 mb-2">
-                  Securing Biometric Profile
+                  {t("faceTraining.title")}
                 </h2>
 
                 <p className="text-gray-600">
-                  Please wait while we generate your face model.
+                  {t("faceTraining.loadingMessage")}
                 </p>
 
                 <p className="text-sm text-gray-500 mt-4">
-                  Student ID:{" "}
+                  {t("faceTraining.studentId")}:{" "}
                   <span className="font-semibold text-brown-700">
                     {studentId}
                   </span>
@@ -104,7 +102,7 @@ export default function FaceTraining() {
               </>
             ) : (
               <p className="text-gray-600">
-                Processing complete. Redirecting…
+                {t("faceTraining.processingComplete")}
               </p>
             )}
           </div>

@@ -1,16 +1,17 @@
 // src/pages/Guard/VerifyBikePlate.jsx
 import { useState } from "react";
+import { useTranslation } from "react-i18next"; // 👈 Add this import
 import VehicleAlertModal from "../../components/VehicleAlertModal";
 
-
 export default function VerifyTwoWheelerPlate() {
+  const { t } = useTranslation(); // 👈 Add this hook
   const [image, setImage] = useState(null);
   const [detectedPlate, setDetectedPlate] = useState("");
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
-const [alertData, setAlertData] = useState(null);
+  const [alertData, setAlertData] = useState(null);
 
   const SCAN_URL = "http://localhost:8000/scan_plate";
   const BACKEND_URL = "http://localhost:5000/api/vehicle/process";
@@ -34,10 +35,10 @@ const [alertData, setAlertData] = useState(null);
 
   const handleScan = async () => {
     setAlertOpen(false);
-setAlertData(null);
+    setAlertData(null);
 
     if (!image) {
-      alert("Please upload a vehicle image");
+      alert(t("verifyTwoWheelerPlate.messages.noImage"));
       return;
     }
 
@@ -60,8 +61,8 @@ setAlertData(null);
       setLoading(false);
 
       if (!data.plate) {
-        setStatus("NOT DETECTED");
-        setMessage("Retry scan or enter manually");
+        setStatus(t("verifyTwoWheelerPlate.status.notDetected"));
+        setMessage(t("verifyTwoWheelerPlate.messages.retryScan"));
         return;
       }
 
@@ -75,27 +76,27 @@ setAlertData(null);
 
       setStatus(backendResult.status);
       setMessage(backendResult.message);
+      
       if (
-  backendResult.status === "DENIED" ||
-  backendResult.status === "MANUAL_REQUIRED"
-) {
-  setAlertData({
-    vehicleNo: data.plate,
-    alertType:
-      backendResult.status === "DENIED"
-        ? "BLACKLISTED"
-        : "MANUAL_REQUIRED",
-    reason: backendResult.message
-  });
-} else {
-  setAlertData(null);
-}
-
+        backendResult.status === "DENIED" ||
+        backendResult.status === "MANUAL_REQUIRED"
+      ) {
+        setAlertData({
+          vehicleNo: data.plate,
+          alertType:
+            backendResult.status === "DENIED"
+              ? "BLACKLISTED"
+              : "MANUAL_REQUIRED",
+          reason: backendResult.message
+        });
+      } else {
+        setAlertData(null);
+      }
 
     } catch {
       setLoading(false);
-      setStatus("ERROR");
-      setMessage("Server error — try again");
+      setStatus(t("verifyTwoWheelerPlate.status.error"));
+      setMessage(t("verifyTwoWheelerPlate.messages.serverError"));
     }
   };
 
@@ -106,15 +107,15 @@ setAlertData(null);
         <div className="bg-[#fffaf4] rounded-[2.5rem] shadow-[0_25px_70px_rgba(123,75,42,0.25)] border border-[#7B4B2A]/30 w-full max-w-2xl p-12">
 
           <h2 className="text-3xl font-extrabold text-center">
-            Two Wheeler Number Plate Verification
+            {t("verifyTwoWheelerPlate.title")}
           </h2>
 
           <p className="text-center opacity-80 mb-10">
-            Automated Gate Security System – AGSS-BV
+            {t("verifyTwoWheelerPlate.subtitle")}
           </p>
 
           <label className="block text-sm font-semibold mb-2">
-            Upload Vehicle Image
+            {t("verifyTwoWheelerPlate.uploadLabel")}
           </label>
 
           <input
@@ -136,16 +137,16 @@ setAlertData(null);
             onClick={handleScan}
             className="w-full mt-8 bg-gradient-to-r from-[#7B4B2A] to-[#5C3A21] text-white py-4 rounded-2xl font-bold text-lg"
           >
-            Scan Number Plate
+            {t("verifyTwoWheelerPlate.scanButton")}
           </button>
 
           {loading && (
-            <p className="text-center mt-6">Processing image…</p>
+            <p className="text-center mt-6">{t("verifyTwoWheelerPlate.processing")}</p>
           )}
 
           {detectedPlate && (
             <div className="mt-6 text-center bg-[#f3e5cf] py-4 rounded-2xl">
-              <p className="text-sm opacity-70">Detected Plate</p>
+              <p className="text-sm opacity-70">{t("verifyTwoWheelerPlate.detectedPlate")}</p>
               <p className="text-2xl font-extrabold tracking-widest">
                 {detectedPlate}
               </p>
@@ -163,21 +164,32 @@ setAlertData(null);
                     : "text-yellow-700"
                 }`}
               >
-                {status}
+                {status === "ALLOWED" 
+                  ? t("verifyTwoWheelerPlate.status.allowed")
+                  : status === "DENIED"
+                  ? t("verifyTwoWheelerPlate.status.denied")
+                  : status === "MANUAL_REQUIRED"
+                  ? t("verifyTwoWheelerPlate.status.manualRequired")
+                  : status === "NOT DETECTED"
+                  ? t("verifyTwoWheelerPlate.status.notDetected")
+                  : status === "ERROR"
+                  ? t("verifyTwoWheelerPlate.status.error")
+                  : status}
               </p>
               <p className="mt-2 text-sm opacity-80">{message}</p>
-                {alertData && (
-  <button
-    onClick={() => setAlertOpen(true)}
-    className="mt-6 px-6 py-3 rounded-xl bg-red-600 text-white font-bold hover:scale-105 transition"
-  >
-    🚨 Send Alert to Admin
-  </button>
-)}
+              
+              {alertData && (
+                <button
+                  onClick={() => setAlertOpen(true)}
+                  className="mt-6 px-6 py-3 rounded-xl bg-red-600 text-white font-bold hover:scale-105 transition"
+                >
+                  {t("verifyTwoWheelerPlate.sendAlert")}
+                </button>
+              )}
 
               {status !== "ALLOWED" && (
                 <p className="mt-4 text-sm italic opacity-70">
-                  Please retry scan or proceed with manual verification
+                  {t("verifyTwoWheelerPlate.retryMessage")}
                 </p>
               )}
             </div>
@@ -185,16 +197,17 @@ setAlertData(null);
 
         </div>
       </main>
-          <VehicleAlertModal
-  open={alertOpen}
-  onClose={() => setAlertOpen(false)}
-  vehicleNo={alertData?.vehicleNo}
-  alertType={alertData?.alertType}
-  reason={alertData?.reason}
-  guardId={localStorage.getItem("guardId")}
-  gateId="GATE-2"
-  gateName="Main Gate"
-/>
+      
+      <VehicleAlertModal
+        open={alertOpen}
+        onClose={() => setAlertOpen(false)}
+        vehicleNo={alertData?.vehicleNo}
+        alertType={alertData?.alertType}
+        reason={alertData?.reason}
+        guardId={localStorage.getItem("guardId")}
+        gateId="GATE-2"
+        gateName="Main Gate"
+      />
 
     </div>
   );

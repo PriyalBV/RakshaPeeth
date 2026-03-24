@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Logo from "../assets/logo.png";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function HeaderNavbar({ sidebarOpen, setSidebarOpen }) {
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -15,6 +16,9 @@ export default function HeaderNavbar({ sidebarOpen, setSidebarOpen }) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
 
   return (
     <div className="font-sans bg-gradient-to-b from-cream to-cream/90">
@@ -74,29 +78,81 @@ export default function HeaderNavbar({ sidebarOpen, setSidebarOpen }) {
           {/* Desktop Links */}
           <div className="hidden md:flex space-x-8">
             <Link to="/" className="font-semibold hover:text-cream-200 transition duration-300">
-              Home
+              {t("nav.home")}
             </Link>
             <Link to="/about" className="font-semibold hover:text-cream-200 transition duration-300">
-              About
+              {t("nav.about")}
             </Link>
             <Link to="/customer-care" className="font-semibold hover:text-cream-200 transition duration-300">
-              Customer Care
+              {t("nav.customerCare")}
             </Link>
             <Link to="/contact-us" className="font-semibold hover:text-cream-200 transition duration-300">
-              Contact Us
+              {t("nav.contactUs")}
             </Link>
           </div>
         </div>
+{/* Modern Language Toggle */}
+<div className="flex items-center">
+  <button
+    onClick={() =>
+      i18n.changeLanguage(language.startsWith("hi") ? "en" : "hi")
+    }
+    className="
+      relative flex items-center
+      w-44 h-11
+      bg-gradient-to-r from-cream to-cream/80
+      rounded-full
+      shadow-inner
+      border border-cream/60
+      overflow-hidden
+      transition-all duration-300
+      hover:shadow-lg
+    "
+  >
+    {/* Sliding Glass Knob */}
+    <span
+      className={`
+        absolute top-1 left-1
+        h-9 w-20
+        rounded-full
+        bg-brown
+        shadow-md
+        transition-all duration-300 ease-out
+        flex items-center justify-center
+        text-white text-sm font-semibold
+        ${
+          language.startsWith("hi")
+            ? "translate-x-[92px]"
+            : "translate-x-0"
+        }
+      `}
+    >
+      {language.startsWith("hi") ? "हिन्दी" : "English"}
+    </span>
 
-        {/* Search Bar */}
-        <div className="relative hidden md:block">
-          <input
-            type="text"
-            placeholder="Search..."
-            className="w-60 md:w-72 px-4 py-2 rounded-full text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cream-200 focus:shadow-lg transition-all duration-300 transform hover:scale-105"
-          />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
-        </div>
+    {/* Background Labels */}
+    <span className="w-full flex justify-between px-4 text-sm font-semibold pointer-events-none">
+      <span
+        className={`transition-colors duration-300 ${
+          !language.startsWith("hi")
+            ? "text-brown"
+            : "text-brown/40"
+        }`}
+      >
+        English
+      </span>
+      <span
+        className={`transition-colors duration-300 ${
+          language.startsWith("hi")
+            ? "text-brown"
+            : "text-brown/40"
+        }`}
+      >
+        हिन्दी
+      </span>
+    </span>
+  </button>
+</div>
       </nav>
     </div>
   );

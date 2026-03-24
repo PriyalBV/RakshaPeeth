@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next"; // 👈 Add this import
 
 import HeaderNavbar from "../../components/HeaderNavbar3";
 import Sidebar2 from "../../components/Sidebar2";
@@ -12,6 +13,7 @@ const MIN_SAMPLES = 5;
 const MAX_SAMPLES = 8;
 
 export default function FaceEnrollment() {
+  const { t } = useTranslation(); // 👈 Add this hook
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -25,13 +27,17 @@ export default function FaceEnrollment() {
   useEffect(() => {
     const id = localStorage.getItem("student_id");
     if (!id) {
-      Swal.fire("Error", "Student not registered", "error");
+      Swal.fire(
+        t("faceEnrollment.messages.error"), 
+        t("faceEnrollment.messages.studentNotRegistered"), 
+        "error"
+      );
       return;
     }
     setStudentId(id);
     startCamera();
     return () => stopCamera();
-  }, []);
+  }, [t]);
 
   const startCamera = async () => {
     try {
@@ -40,7 +46,11 @@ export default function FaceEnrollment() {
       });
       videoRef.current.srcObject = stream;
     } catch {
-      Swal.fire("Camera Error", "Unable to access camera", "error");
+      Swal.fire(
+        t("faceEnrollment.cameraStatus.error"), 
+        t("faceEnrollment.cameraStatus.errorMessage"), 
+        "error"
+      );
     }
   };
 
@@ -53,7 +63,11 @@ export default function FaceEnrollment() {
   // 🔹 Capture one sample
   const captureSample = async () => {
     if (samplesCaptured >= MAX_SAMPLES) {
-      Swal.fire("Limit Reached", "Maximum 8 samples allowed", "info");
+      Swal.fire(
+        t("faceEnrollment.messages.limitReached"), 
+        t("faceEnrollment.messages.limitReachedMessage"), 
+        "info"
+      );
       return;
     }
 
@@ -81,8 +95,8 @@ export default function FaceEnrollment() {
         setSamplesCaptured((prev) => prev + 1);
       } catch (err) {
         Swal.fire(
-          "Capture Failed",
-          err.response?.data?.message || "Try again",
+          t("faceEnrollment.messages.captureFailed"),
+          err.response?.data?.message || t("faceEnrollment.messages.tryAgain"),
           "error"
         );
       } finally {
@@ -95,8 +109,8 @@ export default function FaceEnrollment() {
   const proceedEnrollment = () => {
     if (samplesCaptured < MIN_SAMPLES) {
       Swal.fire(
-        "Insufficient Samples",
-        `Capture at least ${MIN_SAMPLES} face images`,
+        t("faceEnrollment.messages.insufficientSamples"),
+        t("faceEnrollment.messages.insufficientSamplesMessage", { min: MIN_SAMPLES }),
         "warning"
       );
       return;
@@ -115,11 +129,11 @@ export default function FaceEnrollment() {
 
         <main className="flex-1 p-8 md:p-12 flex flex-col items-center">
           <h1 className="text-3xl font-bold text-brown-800 mb-2">
-            Face Enrollment
+            {t("faceEnrollment.title")}
           </h1>
 
           <p className="text-gray-600 mb-6">
-            Student ID: <b>{studentId}</b>
+            {t("faceEnrollment.studentId")}: <b>{studentId}</b>
           </p>
 
           {/* Camera */}
@@ -135,7 +149,7 @@ export default function FaceEnrollment() {
 
           {/* Status */}
           <p className="text-gray-700 mb-4">
-            Samples Captured:{" "}
+            {t("faceEnrollment.samplesCaptured")}:{" "}
             <b>{samplesCaptured} / {MAX_SAMPLES}</b>
           </p>
 
@@ -146,7 +160,7 @@ export default function FaceEnrollment() {
               disabled={loading || samplesCaptured >= MAX_SAMPLES}
               className="px-6 py-3 bg-brown-700 text-white rounded-md disabled:opacity-50"
             >
-              {loading ? "Capturing..." : "Capture"}
+              {loading ? t("faceEnrollment.buttons.capturing") : t("faceEnrollment.buttons.capture")}
             </button>
 
             <button
@@ -154,14 +168,14 @@ export default function FaceEnrollment() {
               disabled={samplesCaptured < MIN_SAMPLES}
               className="px-6 py-3 bg-green-700 text-white rounded-md disabled:opacity-50"
             >
-              Proceed
+              {t("faceEnrollment.buttons.proceed")}
             </button>
           </div>
 
           <div className="mt-6 text-sm text-gray-600 text-center">
-            <p>✔ Minimum {MIN_SAMPLES} images required</p>
-            <p>✔ Maximum {MAX_SAMPLES} images allowed</p>
-            <p>✔ Slightly change angle each capture</p>
+            <p>{t("faceEnrollment.guidelines.minRequired", { min: MIN_SAMPLES })}</p>
+            <p>{t("faceEnrollment.guidelines.maxAllowed", { max: MAX_SAMPLES })}</p>
+            <p>{t("faceEnrollment.guidelines.angleHint")}</p>
           </div>
         </main>
       </div>

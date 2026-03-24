@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import Logo from "../assets/logo.png";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function HeaderNavbarAbout({ sidebarOpen, setSidebarOpen, labels }) {
+
+    const { t } = useTranslation();   // ✅ ADD HERE
+
   const [registerOpen, setRegisterOpen] = useState(false);
   const registerRef = useRef(null);
 
@@ -74,16 +78,16 @@ export default function HeaderNavbarAbout({ sidebarOpen, setSidebarOpen, labels 
           {/* Desktop Links */}
           <div className="hidden md:flex space-x-8">
             <Link to="/" className="font-semibold hover:text-cream-200 transition duration-300">
-              {labels.home}
+              {t("home")}
             </Link>
             <Link to="/about" className="font-semibold hover:text-cream-200 transition duration-300">
-              {labels.about}
+              {t("about")}
             </Link>
             <Link to="/customer-care" className="font-semibold hover:text-cream-200 transition duration-300">
-              {labels.register}
+              {t("customerCare")}
             </Link>
             <Link to="/contact-us" className="font-semibold hover:text-cream-200 transition duration-300">
-              {labels.contact}
+              {t("contactUs")}
             </Link>
           </div>
         </div>

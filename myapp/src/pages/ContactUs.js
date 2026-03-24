@@ -5,38 +5,41 @@ import Footer from "../components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import Swal from "sweetalert2";
+import { useTranslation } from "react-i18next";
 
-const CONTACT_INFO = [
-  {
-    emoji: "📍",
-    title: "Visit Us",
-    short: "Banasthali Vidyapith, Rajasthan",
-    full: "Banasthali Vidyapith\nP.O. Banasthali Vidyapith\nRajasthan – 304022, India",
-  },
-  {
-    emoji: "📧",
-    title: "Email Us",
-    short: "support@rakshapeeth.com",
-    full: "General: info@rakshapeeth.com\nSupport: support@rakshapeeth.com\nSecurity: security@rakshapeeth.com",
-  },
-  {
-    emoji: "📞",
-    title: "Call Us",
-    short: "+91 98765 43210",
-    full: "Main Office: +91 12345 67890\nSecurity Desk: +91 98765 43210\nEmergency: +91 11111 22222",
-  },
-  {
-    emoji: "🕐",
-    title: "Office Hours",
-    short: "9 AM – 6 PM",
-    full: "Wed – Mon: 9:00 AM – 6:00 PM\nTuesday: Closed\n(Security Desk works 24/7)",
-  },
-];
+// const CONTACT_INFO = [
+//   {
+//     emoji: "📍",
+//     title: "Visit Us",
+//     short: "Banasthali Vidyapith, Rajasthan",
+//     full: "Banasthali Vidyapith\nP.O. Banasthali Vidyapith\nRajasthan – 304022, India",
+//   },
+//   {
+//     emoji: "📧",
+//     title: "Email Us",
+//     short: "support@rakshapeeth.com",
+//     full: "General: info@rakshapeeth.com\nSupport: support@rakshapeeth.com\nSecurity: security@rakshapeeth.com",
+//   },
+//   {
+//     emoji: "📞",
+//     title: "Call Us",
+//     short: "+91 98765 43210",
+//     full: "Main Office: +91 12345 67890\nSecurity Desk: +91 98765 43210\nEmergency: +91 11111 22222",
+//   },
+//   {
+//     emoji: "🕐",
+//     title: "Office Hours",
+//     short: "9 AM – 6 PM",
+//     full: "Wed – Mon: 9:00 AM – 6:00 PM\nTuesday: Closed\n(Security Desk works 24/7)",
+//   },
+// ];
 
 export default function ContactUs() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("info");
   const [activeInfo, setActiveInfo] = useState(null);
+  const { t } = useTranslation();
+  const CONTACT_INFO = t("contact.infoCards", { returnObjects: true });
 
   const [formData, setFormData] = useState({
     name: "",
@@ -66,8 +69,8 @@ export default function ContactUs() {
       if (data.success) {
         Swal.fire({
           icon: "success",
-          title: "Message Sent ✨",
-          text: "Thanks for reaching out! We’ll contact you soon.",
+          title: t("contact.alert.successTitle"),
+          text: data.message || t("contact.alert.successText"),
           confirmButtonColor: "#8B5E3C",
         });
 
@@ -81,16 +84,16 @@ export default function ContactUs() {
       } else {
         Swal.fire({
           icon: "error",
-          title: "Oops!",
-          text: data.message || "Something went wrong",
+          title: t("contact.alert.errorTitle"),
+          text: data.message || t("contact.alert.errorText"),
           confirmButtonColor: "#8B5E3C",
         });
       }
     } catch (error) {
       Swal.fire({
         icon: "error",
-        title: "Server Error ❌",
-        text: "Please try again later",
+        title: t("contact.alert.serverTitle"),
+        text: t("contact.alert.serverText"),
         confirmButtonColor: "#8B5E3C",
       });
     }
@@ -153,17 +156,17 @@ export default function ContactUs() {
           animate={{ opacity: 1, y: 0 }}
           className="text-5xl font-extrabold text-center mb-4 bg-clip-text text-transparent bg-gradient-to-r from-[#C79A63] via-[#8B5E3C] to-[#4B2E1E]"
         >
-          Let’s Talk 💬
+          {t("contact.title")}
         </motion.h2>
 
         <p className="text-center text-brown/70 max-w-2xl mx-auto mb-10 text-lg">
-          Questions, feedback, or help? Switch tabs or tap cards to explore ✨
+         {t("contact.subtitle")}
         </p>
 
         <div className="flex justify-center mb-14">
           {[
-            { key: "info", label: "📞 Contact Info" },
-            { key: "form", label: "✉️ Contact Form" },
+            { key: "info", label: t("contact.tabs.info") },
+            { key: "form", label: t("contact.tabs.form") },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -202,7 +205,7 @@ export default function ContactUs() {
                   </h3>
                   <p className="text-brown/70">{item.short}</p>
                   <p className="mt-4 text-sm text-brown/50 italic">
-                    Tap to expand ↗
+                    {t("contact.tapToExpand")}
                   </p>
                 </motion.div>
               ))}
@@ -219,10 +222,10 @@ export default function ContactUs() {
               className="max-w-3xl mx-auto bg-white/70 backdrop-blur-xl p-12 rounded-3xl shadow-2xl space-y-6"
             >
               {[
-                { name: "name", placeholder: "👤 Your Name", required: true },
-                { name: "email", placeholder: "📧 Email Address", required: true },
-                { name: "phone", placeholder: "📞 Phone Number", required: false },
-                { name: "subject", placeholder: "📝 Subject", required: true },
+                { name: "name", placeholder: t("contact.form.name"), required: true },
+                { name: "email", placeholder: t("contact.form.email"), required: true },
+                { name: "phone", placeholder: t("contact.form.phone"), required: false },
+                { name: "subject", placeholder: t("contact.form.subject"), required: true },
               ].map((field) => (
                 <input
                   key={field.name}
@@ -240,7 +243,7 @@ export default function ContactUs() {
                 value={formData.message}
                 onChange={handleChange}
                 rows={5}
-                placeholder="💬 Your Message"
+                placeholder={t("contact.form.message")}
                 required
                 className="w-full px-5 py-4 rounded-xl border border-brown/40 focus:outline-none focus:ring-2 focus:ring-brown shadow-sm"
               />
@@ -249,7 +252,7 @@ export default function ContactUs() {
                 type="submit"
                 className="w-full py-4 rounded-full bg-gradient-to-r from-[#B8860B] via-[#8B5A2B] to-[#3E2723] text-white font-bold text-lg tracking-wide hover:scale-105 transition-all shadow-xl"
               >
-                Send Message 🚀
+                {t("contact.form.submit")}
               </button>
             </motion.form>
           )}

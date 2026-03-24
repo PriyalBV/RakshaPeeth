@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Swal from "sweetalert2";
 import HeaderNavbar from "../../components/HeaderNavbar4";
-import Sidebar from "../../components/Sidebar";
+import Sidebar from "../../components/Sidebar3";
 import Footer from "../../components/Footer";
 
 export default function ParentVisitRequest() {

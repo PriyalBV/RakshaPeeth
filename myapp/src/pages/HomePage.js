@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import HeaderNavbar from "../components/HeaderNavbar";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
+import { useTranslation } from "react-i18next";
 
 import SecureEntryVideo from "../assets/Secure_Entry_Demo.mp4";
 import NotifyVideo from "../assets/Notify.mp4"; 
@@ -14,7 +15,7 @@ import VehicleVideo from "../assets/veh.mp4";
 export default function HomePage() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const { t } = useTranslation();
   // Detect clicks outside the sidebar to close it
   useEffect(() => {
     function handleClickOutside(event) {
@@ -43,50 +44,61 @@ export default function HomePage() {
         ></div>
       )}
 
-      {/* Hero / Gate Image */}
-      <div
-        className="w-full h-[680px] bg-cover bg-center bg-no-repeat relative flex items-center justify-center"
-        style={{ backgroundImage: `url(${gateImg})` }}
-      >
-        <div className="absolute inset-0 bg-black/50"></div>
-      </div>
-
       {/* Main Content */}
-      <main className="p-10 md:p-20 text-brown">
-        {/* Welcome Card */}
-        <div className="bg-cream rounded-3xl shadow-2xl p-10 text-center space-y-6 mt-10 transform hover:scale-105 transition-transform duration-500">
-          <h1 className="text-5xl md:text-6xl font-extrabold">Welcome to AGSS-BV</h1>
-          <p className="text-xl md:text-2xl">
-            Automated Gate Security System for Banasthali Vidyapith
-          </p>
-          <Link to="/login">
-          <button className="px-8 py-4 bg-gradient-to-r from-brown to-brown/80 text-cream rounded-full font-semibold hover:scale-105 hover:shadow-xl transition-all duration-500">
-            Get Started
-          </button>
-          </Link>
-        </div>
+<main className="p-10 md:p-20 text-brown">
+  <div className="flex flex-col md:flex-row items-center gap-10">
+
+    {/* Gate Image */}
+    <div
+      className="w-full md:w-1/2 h-[500px] bg-cover bg-center rounded-3xl shadow-xl"
+      style={{ backgroundImage: `url(${gateImg})` }}
+    ></div>
+
+    {/* Welcome Card */}
+    <div className="w-full md:w-1/2 bg-cream rounded-3xl shadow-2xl p-10 text-center space-y-6 transform hover:scale-105 transition-transform duration-500">
+      <h1 className="text-5xl md:text-6xl font-extrabold">
+        {t("home.welcomeTitle")}
+      </h1>
+
+      <p className="text-xl md:text-2xl">
+        {t("home.welcomeSubtitle")}
+      </p>
+
+      <Link to="/login">
+        <button className="px-8 py-4 bg-gradient-to-r from-brown to-brown/80 text-cream rounded-full font-semibold hover:scale-105 hover:shadow-xl transition-all duration-500">
+          {t("home.getStarted")}
+        </button>
+      </Link>
+    </div>
+
+  </div>
+
 
         {/* Features / Info Cards */}
         <div className="mt-16 grid md:grid-cols-3 gap-10">
-          {[{
-            title: "Secure Entry",
-            desc: "Biometric and ID-based student and visitor verification.",
-            icon: "🔒",
-            link: "/secure-entry",
-            video: SecureEntryVideo
-          },{
-            title: "Smart Notifications",
-            desc: "Parents get instant alerts when students exit or enter campus.",
-            icon: "📲",
-            link: "/notify",
-            video: NotifyVideo
-          },{
-            title: "Vehicle Management",
-            desc: "Automated gate control and whitelist management for vehicles.",
-            icon: "🚗",
-            link: "/vehicle",
-            video: VehicleVideo
-          }].map((feature, idx) => (
+          {[
+              {
+                title: t("home.features.secureEntry.title"),
+                desc: t("home.features.secureEntry.desc"),
+                icon: "🔒",
+                link: "/secure-entry",
+                video: SecureEntryVideo
+              },
+              {
+                title: t("home.features.smartNotifications.title"),
+                desc: t("home.features.smartNotifications.desc"),
+                icon: "📲",
+                link: "/notify",
+                video: NotifyVideo
+              },
+              {
+                title: t("home.features.vehicleManagement.title"),
+                desc: t("home.features.vehicleManagement.desc"),
+                icon: "🚗",
+                link: "/vehicle",
+                video: VehicleVideo
+              }
+            ].map((feature, idx) =>  (
             <div
               key={idx}
               onClick={() => feature.link && navigate(feature.link)}

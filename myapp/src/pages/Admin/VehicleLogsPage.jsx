@@ -33,7 +33,7 @@ export default function VehicleLogsPage() {
       const query = params.length ? `?${params.join("&")}` : "";
       const res = await API.get(`/vehicle-logs${query}`);
 
-      setLogs(res.data.data || []);
+      setLogs(res.data?.data || []);
     } catch (err) {
       Swal.fire("Error", "Failed to fetch vehicle logs", "error");
     }
@@ -43,18 +43,17 @@ export default function VehicleLogsPage() {
     fetchLogs();
   }, [status, source, scanSource, guardId, vehicleNo, fromDate, toDate]);
 
-  const statusBadge = (status) =>
-    status === "inside"
-      ? "bg-green-100 text-green-700"
-      : "bg-gray-200 text-gray-700";
+  // Safe extractor helper
+  const safeValue = (value, fallback = "—") => {
+    if (!value) return fallback;
+    if (typeof value === "object") return value.type || fallback;
+    return value;
+  };
 
-  const sourceBadge = (src) => {
-    const map = {
-      WHITELIST: "bg-blue-100 text-blue-700",
-      OCCASIONAL: "bg-purple-100 text-purple-700",
-      MANUAL: "bg-orange-100 text-orange-700"
-    };
-    return map[src] || "bg-gray-100 text-gray-700";
+  const safeGuard = (guard) => {
+    if (!guard) return "—";
+    if (typeof guard === "object") return guard.guardId || "—";
+    return guard;
   };
 
   return (
@@ -67,20 +66,33 @@ export default function VehicleLogsPage() {
 
         {/* FILTERS */}
         <div className="bg-white rounded-2xl shadow-md p-5 mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-          <select className="border p-2 rounded" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select
+            className="border p-2 rounded"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
             <option value="">All Status</option>
-            <option value="inside">Inside</option>
-            <option value="outside">Outside</option>
+            <option value="ENTRY">Entry</option>
+            <option value="EXIT">Exit</option>
           </select>
 
-          <select className="border p-2 rounded" value={source} onChange={(e) => setSource(e.target.value)}>
+          <select
+            className="border p-2 rounded"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          >
             <option value="">All Sources</option>
-            <option value="WHITELIST">Whitelist</option>
-            <option value="OCCASIONAL">Occasional</option>
-            <option value="MANUAL">Manual</option>
+            <option value="whitelist">Whitelist</option>
+            <option value="occasional">Occasional</option>
+            <option value="manual">Manual</option>
+            <option value="blacklist">Blacklist</option>
           </select>
 
-          <select className="border p-2 rounded" value={scanSource} onChange={(e) => setScanSource(e.target.value)}>
+          <select
+            className="border p-2 rounded"
+            value={scanSource}
+            onChange={(e) => setScanSource(e.target.value)}
+          >
             <option value="">All Scan Types</option>
             <option value="ANPR">ANPR</option>
             <option value="MANUAL">Manual</option>
@@ -123,43 +135,59 @@ export default function VehicleLogsPage() {
                 <th className="p-3">Vehicle</th>
                 <th className="p-3">Entry Time</th>
                 <th className="p-3">Exit Time</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Source</th>
-                <th className="p-3">Scan</th>
+                <th className="p-3">Movement</th>
+                <th className="p-3">Category</th>
+                <th className="p-3">Scan Type</th>
                 <th className="p-3">Guard</th>
               </tr>
             </thead>
-            <tbody>
-              {logs.map((log) => (
-                <tr key={log._id} className="border-b hover:bg-cream/40 transition">
-                  <td className="p-3 font-mono">{log.vehicleNo}</td>
-                  <td className="p-3">
-                    {log.entryTime ? new Date(log.entryTime).toLocaleString() : "—"}
-                  </td>
-                  <td className="p-3">
-                    {log.exitTime ? new Date(log.exitTime).toLocaleString() : "—"}
-                  </td>
-                  <td className="p-3">
-                    <span className={`px-2 py-1 rounded-full text-sm ${statusBadge(log.status)}`}>
-                      {log.status}
-                    </span>
-                  </td>
-                  <td className="p-3">
-                    <span className={`px-2 py-1 rounded-full text-sm ${sourceBadge(log.source)}`}>
-                      {log.source}
-                    </span>
-                  </td>
-                  <td className="p-3">{log.scanSource}</td>
-                  <td className="p-3">{log.guardId || "—"}</td>
-                </tr>
-              ))}
 
-              {logs.length === 0 && (
+            <tbody>
+              {logs.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="text-center p-6 text-gray-500">
                     No vehicle logs found
                   </td>
                 </tr>
+              ) : (
+                logs.map((log) => (
+                  <tr
+                    key={log._id}
+                    className="border-b hover:bg-cream/40 transition"
+                  >
+                    <td className="p-3 font-mono">
+                      {log.vehicleNo || "—"}
+                    </td>
+
+                    <td className="p-3">
+                      {log.entryTime
+                        ? new Date(log.entryTime).toLocaleString()
+                        : "—"}
+                    </td>
+
+                    <td className="p-3">
+                      {log.exitTime
+                        ? new Date(log.exitTime).toLocaleString()
+                        : "—"}
+                    </td>
+
+                    <td className="p-3">
+                      {safeValue(log.movementType || log.status)}
+                    </td>
+
+                    <td className="p-3">
+                      {safeValue(log.category || log.source)}
+                    </td>
+
+                    <td className="p-3">
+                      {safeValue(log.scanSource)}
+                    </td>
+
+                    <td className="p-3">
+                      {safeGuard(log.guardId)}
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>

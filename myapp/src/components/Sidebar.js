@@ -1,8 +1,10 @@
 // src/components/Sidebar.js
 import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
+  const { t } = useTranslation();
   const [registerOpen, setRegisterOpen] = useState(false);
   const registerRef = useRef(null);
 
@@ -26,7 +28,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-3xl font-extrabold tracking-wide text-cream drop-shadow-lg">
-          Menu
+          {t("sidebar.menu")}
         </h2>
         <button
           onClick={() => setSidebarOpen(false)}
@@ -43,7 +45,9 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
             onClick={() => setRegisterOpen(!registerOpen)}
             className="flex items-center justify-between w-full px-3 py-3 rounded-xl hover:bg-cream/20 hover:text-brown transition-all duration-300 shadow-inner hover:shadow-lg hover:scale-105"
           >
-            <span className="font-semibold text-lg">📝 Register</span>
+            <span className="font-semibold text-lg">
+              📝 {t("sidebar.register")}
+            </span>
             <span
               className={`ml-2 transform transition-transform duration-300 ${
                 registerOpen ? "rotate-180" : "rotate-0"
@@ -63,31 +67,34 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
               className="flex items-center px-6 py-2 rounded-xl hover:bg-cream/20 hover:text-brown transition-all duration-300"
             >
               <span>🛡️</span>
-              <span className="ml-2">Guard</span>
+              <span className="ml-2">{t("sidebar.guard")}</span>
             </Link>
+
             <Link
               to="/parent-registration"
               className="flex items-center px-6 py-2 rounded-xl hover:bg-cream/20 hover:text-brown transition-all duration-300"
             >
               <span>👨‍👩‍👧</span>
-              <span className="ml-2">Parent</span>
+              <span className="ml-2">{t("sidebar.parent")}</span>
             </Link>
           </div>
         </div>
 
         {/* Sidebar Links */}
         {[
-          { name: "Login", icon: "🔐", path: "/login" },
-          { name: "Pre-Visit Form", icon: "📝", path: "/pre-visit" },
-          { name: "Feedback", icon: "💬", path: "/feedback" }
+          { key: "login", icon: "🔐", path: "/login" },
+          { key: "preVisit", icon: "📝", path: "/pre-visit" },
+          { key: "feedback", icon: "💬", path: "/feedback" }
         ].map((item) => (
           <Link
-            key={item.name}
+            key={item.key}
             to={item.path}
             className="flex items-center space-x-3 px-3 py-3 rounded-xl hover:bg-cream/20 hover:text-brown transition-all duration-300 shadow-inner hover:shadow-lg hover:scale-105 group relative"
           >
             <span className="text-xl">{item.icon}</span>
-            <span className="font-semibold">{item.name}</span>
+            <span className="font-semibold">
+              {t(`sidebar.${item.key}`)}
+            </span>
             <span className="absolute inset-0 bg-gradient-to-r from-white/30 via-white/10 to-white/30 opacity-0 group-hover:opacity-30 animate-shine rounded-xl pointer-events-none"></span>
           </Link>
         ))}

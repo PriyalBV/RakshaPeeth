@@ -61,18 +61,30 @@ app.use("/api/guard", guardLoginRoutes);  // /api/guard/login
 const verifyRoutes = require("./routes/verify");
 app.use("/api/verify", verifyRoutes);
 
+//register routes
 const registerRoute = require("./routes/register");
 app.use("/api/register", registerRoute);
+
+//request routes
 const requestRoutes = require("./routes/requestRoutes");
 app.use("/api/requests", requestRoutes);
+
+// OCCASIONAL VISITOR ROUTES
 const occasionalVisitorRoutes = require("./routes/occasionalVisitorRoutes");
 app.use("/api/occasional-visitors", occasionalVisitorRoutes);
+
+// STUDENT ROUTES
 const studentRoutes = require("./routes/students");
 app.use("/api/students", studentRoutes);
+
+// whatsapp ROUTES twillio related
 const { sendWhatsApp } = require("./utils/sendNotification");
+
+// PARENT VISIT ROUTES
 const parentVisitRoutes = require("./routes/parentVisit");
 app.use("/api/parent", parentVisitRoutes);
-// in server.js or any test route
+
+// whatsapp continue twillio related 
 app.get("/debug-parent-whatsapp", async (req, res) => {
   sendWhatsApp(
     "+918081308337",
@@ -80,9 +92,12 @@ app.get("/debug-parent-whatsapp", async (req, res) => {
   );
   res.send("Debug message triggered");
 });
+
+// ADMIN REQUEST ROUTES
 const adminRequestRoutes = require("./routes/adminRequestRoutes");
 app.use("/api/admin", adminRequestRoutes);
-// ✅ GATE PASS ROUTES (ADD THIS)
+
+// ✅ GATE PASS ROUTES 
 // WHITELIST ROUTES
 const whitelistRoutes = require('./routes/whitelistRoutes');
 app.use('/api/whitelist', whitelistRoutes);
@@ -94,8 +109,12 @@ app.use('/api/blacklist', blacklistRoutes);
 // GUARD MANAGEMENT ROUTES
 const guardAdminRoutes = require("./routes/guardRoutes");
 app.use("/api/guard", guardAdminRoutes);
+
+// OCCASIONAL VISITOR MANAGEMENT ROUTES
 const adminOccasionalVisitorRoutes = require("./routes/adminOccasionalVisitorRoutes");
 app.use("/api/admin", adminOccasionalVisitorRoutes);
+
+// DUTY MANAGEMENT ROUTES
 const autoCloseMissedDuties = require("./utils/autoCloseDuty");
 app.use(
   "/api/admin/guard-duty",
@@ -103,8 +122,12 @@ app.use(
 );
 // Run every 10 minutes
 setInterval(autoCloseMissedDuties, 10 * 60 * 1000);
+
+// DASHBOARD ROUTES
 app.use("/api/parent", require("./routes/parent"));
 app.use("/api/admin", require("./routes/adminRoutes"));
+
+// manual entry ROUTES
 const manualEntryRoutes = require("./routes/manualEntryRoutes");
 //in server,js add these routes
 const feedbackRoutes = require("./routes/feedbackRoutes");
@@ -145,6 +168,18 @@ app.use("/api/security-alerts", securityAlertRoutes);
 
 const vehicleAlertRoutes = require("./routes/vehicleAlerts");
 app.use("/api/vehicle-alerts", vehicleAlertRoutes);
+
+const dashboardRoutes = require("./routes/dashBoardAdminVehicleCountRoutes");
+app.use("/api/dashboard", dashboardRoutes);
+
+const dashboardExpectedVisitor = require("./routes/dashboardGuardExpectedVisitorRoutes");
+app.use("/api/dashboardExpectedVisitor", dashboardExpectedVisitor);
+
+const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
+app.use("/api/admin", adminDashboardRoutes);
+
+const adminActivityRoutes = require("./routes/adminActivityRoutes");
+app.use("/api/admin", adminActivityRoutes);
 
 // ✅ LISTEN — always last
 const PORT = process.env.PORT || 5000;
